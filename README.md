@@ -1,29 +1,29 @@
-# SINTEZ · СИНТЕЗ
+# SINTEZ · Free synthesizer engine for Spire presets
 
-**A free, open-source, cross-platform synthesizer engine for Spire presets and sound banks.**
+**An open-source alternative to Spire for playing and editing your own sound banks.** Open a bank, play a chord over MIDI and save the sound you like. SINTEZ synthesizes each note in real time, without recorded samples or a Spire installation.
 
-Bring your Spire sounds into a game, a mobile instrument or a desktop music app. SINTEZ reads your existing banks and synthesizes each note in real time, without recorded samples or a Spire installation.
+[Русский — бесплатный синтезатор для пресетов Spire](README.ru.md) · [Download source](https://github.com/vsemirniy/sintez/archive/refs/heads/main.zip) · [Build guide](BUILD.md)
 
-[Get the source](https://github.com/vsemirniy/sintez/archive/refs/heads/main.zip) · [Build and integrate](BUILD.md) · [MIT license](LICENSE)
+## Can I play Spire presets without Spire?
 
-## Take your presets with you
+Yes. SINTEZ reads supported banks and presets directly. For example, you can audition a bass from a sound bank, adjust the filter and save the result as a new patch without changing the original bank.
 
-Open a bank, choose a patch and shape the sound. Save your edits as a separate FXP or AU preset to use in Spire while keeping the original bank intact.
-
-| Import | Export |
+| What you want to do | Supported formats |
 | --- | --- |
-| SWZIP, SBF, SPF, FXP, FXB, AU presets | FXP and AU presets |
+| Open a Spire bank or preset | SWZIP, SBF, SPF, FXP, FXB, AU presets |
+| Save one edited preset for use in Spire | FXP or AU preset |
+| Preview a melody or chord outside your DAW | Stereo WAV |
 
-Compatibility varies by patch and format version. [See supported variants and known differences](BUILD.md#preset-compatibility).
+Bring your own banks. Some patches and format versions can sound different or fail to load. [Check preset compatibility](BUILD.md#preset-compatibility).
 
-## From a single note to a full arrangement
+## What can I make with SINTEZ?
 
-- **Shape the tone** with oscillators, unison, filters, envelopes and modulation.
-- **Add movement and space** with the arpeggiator, chorus, phaser, delay and reverb.
-- **Play and render** from MIDI events or turn patches into stereo WAV previews.
+- **Synthwave bass** — shape the attack with a filter envelope and add movement with the arpeggiator.
+- **Wide pads and leads** — layer oscillators in unison, then add chorus, delay or reverb.
+- **Interactive music** — drive the synth from MIDI, touch controls or events in a game.
 
-## Build your own instrument
+## What do I download?
 
-The C++17 engine fits in a [single header](sintez.hpp). Connect it to your own audio output and controls, from a touchscreen keyboard to a game’s adaptive soundtrack. The [MIT license](LICENSE) allows personal and commercial use.
+The MIT-licensed source includes a cross-platform [C++17 engine](sintez.hpp), a preset editor and WAV renderer for the command line, and an example MIDI player. Build the tools or [embed the engine](BUILD.md#embed-the-engine) in a desktop app, mobile instrument or game. The download contains source code only. A ready-to-install VST or AU plug-in is not included.
 
-SINTEZ is an independent project with no affiliation to Reveal Sound. Bring your own presets and banks.
+[MIT license](LICENSE) · SINTEZ is an independent project with no affiliation to Reveal Sound.
