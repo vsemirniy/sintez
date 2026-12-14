@@ -68,8 +68,11 @@ int main(int argc,char**argv){
   else if(c=="set"){int id;float v;in>>id>>v;const auto e=player.setParameter(id,v);std::printf("%s\n",e.accepted?"ok":("refused: "+e.reason).c_str());}
   else if(c=="note"){int n,v=100;in>>n;if(!(in>>v))v=100;player.midi(0x90,n,v);}
   else if(c=="off"){int n;in>>n;player.midi(0x80,n,0);}
-  else if(c=="save"){std::string path;in>>path;const int count=player.parameterCount();std::vector<double> v(725);for(int i=0;i<725;i++)v[size_t(i)]=i<count?double(player.parameters()[i]):schema::parameters[i].defaultNormalized; /* legacy 714: schema defaults */std::string err;const auto fxp=formats::exportFxp("SINTEZ edit",v,nullptr,nullptr,nullptr,err);
-   FILE*f=fxp.empty()?nullptr:std::fopen(path.c_str(),"wb");if(f){std::fwrite(fxp.data(),1,fxp.size(),f);std::fclose(f);std::printf("saved %s\n",path.c_str());}else std::printf("save failed %s\n",err.c_str());}
+  else if(c=="save"){
+   std::string path,err;in>>path;
+   std::vector<float> v(player.parameters(),player.parameters()+player.parameterCount());
+   if(formats::saveSintez(path,"SINTEZ edit",v,err))std::printf("saved %s\n",path.c_str());
+   else std::printf("save failed %s\n",err.c_str());}
   else if(c=="stats")std::printf("%llu callbacks, %llu overruns, worst %.1f%%\n",host.callbacks.load(),host.overruns.load(),100*host.worstFraction.load());
   else if(!c.empty())std::printf("commands: list | select N | set ID VALUE | note N [VEL] | off N | save PATH | stats | quit\n");
   player.collect();std::printf("> ");std::fflush(stdout);}

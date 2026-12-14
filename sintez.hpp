@@ -1,14 +1,16 @@
 // SINTEZ | C++17 polyphonic synthesizer
 #pragma once
 #include <algorithm>
+#include <sstream>
+#include <locale>
 
 // ---- preset_formats.h ----
 
-// Stage 7: Spire preset/bank reader and writer in C++ (no Python at run time). Same signatures, schemas, limits and
+// Stage 7: Spire preset/bank reader in C++ (no Python at run time). Same signatures, schemas, limits and
 // refusals as spirebridge/formats.py (validated reference): unknown schemas are reported, never guessed into values.
 // Readers: ZIP (stored/deflate, nested <= 4), SBF 0920 bank, raw legacy SPF and name-only SPF placeholders, VST FXP/FXB
 // (chunk FPCh/FBCh, parameter FxCk/FxBk), AU .aupreset (XML plist; binary plist through CoreFoundation on Apple),
-// native-state JSON / SPF2 JSON, base64 raw-deflate native state. Writers: FXP (chunk), .aupreset (XML), SPF2 JSON.
+// native-state JSON / SPF2 JSON, base64 raw-deflate native state. SINTEZ v1 JSON is the only writable preset format.
 // Off the audio thread only. Requires zlib (-lz); on Apple, CoreFoundation for binary plists.
 
 // ---- mini_json.h ----
@@ -44,6 +46,7 @@ struct Value {
 };
 class Parser {
  const char*p_;const char*end_;int depth_=0;std::string error_;
+ bool strictPreset_=false;
  bool fail(const char*m){if(error_.empty())error_=m;return false;}
  void ws(){while(p_<end_&&(*p_==' '||*p_=='\t'||*p_=='\n'||*p_=='\r'))p_++;}
  static void utf8(std::string&o,unsigned c){if(c<0x80)o+=char(c);else if(c<0x800){o+=char(0xC0|(c>>6));o+=char(0x80|(c&63));}
@@ -60,11 +63,14 @@ class Parser {
   if(*p_=='0')p_++;else while(p_<end_&&*p_>='0'&&*p_<='9')p_++;
   if(p_<end_&&*p_=='.'){real=true;p_++;if(p_>=end_||!(*p_>='0'&&*p_<='9'))return fail("bad fraction");while(p_<end_&&*p_>='0'&&*p_<='9')p_++;}
   if(p_<end_&&(*p_=='e'||*p_=='E')){real=true;p_++;if(p_<end_&&(*p_=='+'||*p_=='-'))p_++;if(p_>=end_||!(*p_>='0'&&*p_<='9'))return fail("bad exponent");while(p_<end_&&*p_>='0'&&*p_<='9')p_++;}
-  std::string text(s,p_);if(real){v.type=Value::Float;v.d=std::strtod(text.c_str(),nullptr);}
+  std::string text(s,p_);if(real){v.type=Value::Float;if(strictPreset_){
+    std::istringstream input(text);input.imbue(std::locale::classic());
+    if(!(input>>v.d)||!input.eof())return fail("invalid decimal");
+   }else v.d=std::strtod(text.c_str(),nullptr);}
   else{errno=0;long long x=std::strtoll(text.c_str(),nullptr,10);if(errno)return fail("integer out of range");v.type=Value::Integer;v.i=x;}return true;}
  bool value(Value&v){if(++depth_>64)return fail("nesting too deep");ws();if(p_>=end_)return fail("unexpected end");char c=*p_;bool ok;
   if(c=='{'){v.type=Value::Object;p_++;ws();if(p_<end_&&*p_=='}'){p_++;ok=true;}else{ok=true;while(ok){ws();if(p_>=end_||*p_!='"'){ok=fail("expected key");break;}std::string k;if(!string(k)){ok=false;break;}ws();if(p_>=end_||*p_!=':'){ok=fail("expected ':'");break;}p_++;Value x;if(!value(x)){ok=false;break;}
-    bool dup=false;for(auto&f:v.fields)if(f.first==k){f.second=std::move(x);dup=true;break;}if(!dup)v.fields.emplace_back(std::move(k),std::move(x)); /* Python: last duplicate wins, first position kept */
+    bool dup=false;for(auto&f:v.fields)if(f.first==k){if(strictPreset_)return fail("duplicate field");f.second=std::move(x);dup=true;break;}if(!dup)v.fields.emplace_back(std::move(k),std::move(x)); /* Python: last duplicate wins, first position kept */
     ws();if(p_<end_&&*p_==','){p_++;continue;}if(p_<end_&&*p_=='}'){p_++;break;}ok=fail("expected ',' or '}'");}}}
   else if(c=='['){v.type=Value::Array;p_++;ws();if(p_<end_&&*p_==']'){p_++;ok=true;}else{ok=true;while(ok){Value x;if(!value(x)){ok=false;break;}v.items.push_back(std::move(x));ws();if(p_<end_&&*p_==','){p_++;continue;}if(p_<end_&&*p_==']'){p_++;break;}ok=fail("expected ',' or ']'");}}}
   else if(c=='"'){v.type=Value::String;ok=string(v.s);}
@@ -77,7 +83,7 @@ class Parser {
   else ok=number(v);
   depth_--;return ok;}
  public:
- bool parse(const char*data,size_t size,Value&out){p_=data;end_=data+size;error_.clear();depth_=0;out=Value{};if(!value(out))return false;ws();if(p_!=end_)return fail("trailing data after JSON value");return true;}
+ bool parse(const char*data,size_t size,Value&out,bool strictPreset=false){strictPreset_=strictPreset;p_=data;end_=data+size;error_.clear();depth_=0;out=Value{};if(!value(out))return false;ws();if(p_!=end_)return fail("trailing data after JSON value");return true;}
  const std::string&error()const{return error_;}
 };
 // Python float.__repr__: shortest digits that round-trip; fixed notation for 1e-4 <= |x| < 1e16, else exponent.
@@ -1012,7 +1018,7 @@ inline std::string lower(std::string s){for(auto&c:s)c=char(std::tolower((unsign
 inline std::string suffix(const std::string&label){size_t slash=label.find_last_of("/!");size_t dot=label.find_last_of('.');if(dot==std::string::npos||(slash!=std::string::npos&&dot<slash))return "";return lower(label.substr(dot));}
 inline std::string stem(const std::string&label){size_t slash=label.find_last_of("/!");std::string n=slash==std::string::npos?label:label.substr(slash+1);size_t dot=n.find_last_of('.');return dot==std::string::npos||dot==0?n:n.substr(0,dot);}
 inline std::string baseName(const std::string&path){size_t slash=path.find_last_of('/');return slash==std::string::npos?path:path.substr(slash+1);}
-inline bool knownMember(const std::string&s){static const char*e[]={".spf2",".spf",".sbf",".swzip",".fxp",".fxb",".aupreset",".json",".bin",".zip"};for(auto x:e)if(s==x)return true;return false;}
+inline bool knownMember(const std::string&s){static const char*e[]={".sintez",".spf2",".spf",".sbf",".swzip",".fxp",".fxb",".aupreset",".json",".bin",".zip"};for(auto x:e)if(s==x)return true;return false;}
 inline uint32_t be32(const uint8_t*p){return uint32_t(p[0])<<24|uint32_t(p[1])<<16|uint32_t(p[2])<<8|p[3];}
 inline uint32_t le32(const uint8_t*p){return uint32_t(p[3])<<24|uint32_t(p[2])<<16|uint32_t(p[1])<<8|p[0];}
 inline uint16_t le16(const uint8_t*p){return uint16_t(p[1]<<8|p[0]);}
@@ -1114,11 +1120,72 @@ inline bool binaryPlistVstdata(const std::vector<uint8_t>&raw,std::vector<uint8_
  (void)raw;(void)out;err="Binary property lists are supported only on Apple platforms in this build";return false;
 #endif
 }
+// SINTEZ v1. A file holds either one sound or an ordered bank of sounds.
+// Decode atomically off the audio thread. Keys permit reordering in a text editor.
+inline bool decodeSintez(const std::vector<uint8_t>& raw,const std::string& label,Library& lib,std::string& err){
+ using V=json::Value;
+ V root;
+ if(raw.empty()||raw.size()>8*1024*1024||!json::Parser().parse(reinterpret_cast<const char*>(raw.data()),raw.size(),root,true)){
+  err="Expected a UTF-8 SINTEZ JSON file (up to 8 MiB)";return false;
+ }
+ auto fmt=root.get("format"),ver=root.get("version"),list=root.get("presets"),bank=root.get("bank");
+ if(!fmt||fmt->s!="SINTEZ"||!ver||ver->type!=V::Integer||ver->i!=1){err="Unrecognized SINTEZ format or version";return false;}
+ if(list&&(!bank||bank->s.empty()||list->items.empty()||list->items.size()>256||root.get("parameters"))){
+  err="Expected a named bank with 1 to 256 sounds";return false;
+ }
+ std::vector<Preset> parsed;
+ const size_t count=list?list->items.size():1;
+ for(size_t n=0;n<count;++n){
+  const auto& sound=list?list->items[n]:root;
+  auto name=sound.get("name"),fields=sound.get("parameters");
+  if(!name||name->s.empty()||name->s.size()>255||!fields||(fields->fields.size()!=725&&fields->fields.size()!=714)){
+   err="Expected a name and 714 or 725 named controls";return false;
+  }
+  std::vector<float> v(fields->fields.size(),-1.f);
+  size_t k=0;
+  for(const auto& item:fields->fields){
+   const auto& x=item.second;
+   int id=item.first==schema::parameters[k].name?int(k):indexOfName(item.first);
+   if(id<0||size_t(id)>=v.size()||item.first!=schema::parameters[id].name||v[id]>=0||
+      !x.isNumber()||!(x.number()>=0&&x.number()<=1)){
+    err="Invalid SINTEZ parameter: "+item.first;return false;
+   }
+   v[id]=float(x.number());++k;
+  }
+  Preset p=positional(name->s,v,label,"sintez-v1",int(v.size()));
+  p.index=int(n);p.bank=list?bank->s:"My presets";parsed.push_back(std::move(p));
+ }
+ for(auto& p:parsed)lib.presets.push_back(std::move(p));
+ return true;
+}
+inline std::string exportSintez(const std::string& name,const std::vector<float>& values,std::string& err){
+ if(name.empty()||name.size()>255||(values.size()!=714&&values.size()!=725)){err="Invalid name or missing controls";return {};}
+ std::ostringstream stream;
+ stream.imbue(std::locale::classic());
+ stream.precision(9);
+ stream<<"{\n  \"format\": \"SINTEZ\",\n  \"version\": 1,\n  \"name\": "<<json::dump(json::Value::str(name))<<",\n  \"parameters\": {\n";
+ for(size_t i=0;i<values.size();++i){
+  if(!(values[i]>=0&&values[i]<=1)){err="Parameter outside [0,1]";return {};}
+  stream<<(i?",\n":"")<<"    \""<<schema::parameters[i].name<<"\": "<<values[i];
+ }
+ stream<<"\n  }\n}\n";
+ return stream.str();
+}
+inline bool saveSintez(const std::string& path,const std::string& name,const std::vector<float>& v,std::string& err){
+ if(suffix(path)!=".sintez"){err="Use a new .sintez file";return false;}
+ auto bytes=exportSintez(name,v,err);if(bytes.empty())return false;
+ FILE* f=std::fopen(path.c_str(),"wbx");if(!f){err="Choose a new writable file";return false;}
+ bool ok=std::fwrite(bytes.data(),1,bytes.size(),f)==bytes.size();
+ if(std::fclose(f)||!ok){err="Write failed";return false;}
+ return true;
+}
+
 // ---------- decode ----------
 inline void decode(const std::vector<uint8_t>&raw,const std::string&label,Library&lib,int depth=0);
 inline void decodeOrError(const std::vector<uint8_t>&raw,const std::string&label,Library&lib,int depth){decode(raw,label,lib,depth);}
 inline bool decodeOne(const std::vector<uint8_t>&raw,const std::string&label,Library&lib,int depth,std::string&err){
  const std::string ext=suffix(label);
+ if(ext==".sintez")return decodeSintez(raw,label,lib,err);
  if(raw.empty()&&(ext==".spf"||ext==".spf2"||ext==".sbf"||ext==".swzip")){Preset p;p.name=stem(label);p.source=label;p.format="empty-file";p.emptyPayload=true;lib.presets.push_back(p);return true;}
  if(isZip(raw)){std::vector<ZipMember> members;if(!zipMembers(raw,members,err))return false;std::vector<ZipMember> keep;uint64_t total=0;
   for(auto&m:members){if(m.dir||m.name.rfind("__MACOSX/",0)==0||baseName(m.name).rfind('.',0)==0)continue;keep.push_back(m);total+=m.size;}
@@ -1247,53 +1314,7 @@ inline bool playableValues(const Preset&p,std::vector<float>&out,std::string&rea
    711 checked against Native given the same 711-value list (8 presets of 2 banks: rel 0 with warm 1/boost 1/soft 0, other choices .07–.63). */
  if(p.declaredCount!=714&&p.declaredCount!=725){reason="parameter schema with "+std::to_string(p.declaredCount)+" values: no verified defaults for the newer parameters";return false;}
  out=p.values;if(resolved)out.push_back(p.sbfTailValue);return true;}
-// ---------- writers ----------
-// FXP chunk program (formats.py export_fxp): native-state JSON (template, or the source native state with its unknown
-// fields), raw DEFLATE level 9, base64 + NUL, FPCh header. values: 725 public values.
-inline std::vector<uint8_t> exportFxp(const std::string&name,const std::vector<double>&values,const std::vector<uint8_t>*integer,const json::Value*sourceState,const json::Value*metadata,std::string&err){
- std::vector<uint8_t> out;if(values.size()!=size_t(schema::parameter_count)){err="FXP export needs all 725 values";return out;}
- json::Value doc;
- if(sourceState&&sourceState->type==json::Value::Object){doc=*sourceState;}
- else{json::Parser parser;if(!parser.parse(schema::native_state_template,std::strlen(schema::native_state_template),doc)){err="native state template";return out;}
-  if(metadata&&metadata->type==json::Value::Object){json::Value*pm=doc.get("preset_meta");if(pm&&pm->type==json::Value::Object)for(auto&f:pm->fields)if(const json::Value*v=metadata->get(f.first.c_str()))f.second=*v;}}
- json::Value params=json::Value::array();for(size_t k=0;k<values.size();k++)params.items.push_back(integer&&k<integer->size()&&(*integer)[k]&&values[k]==std::floor(values[k])?json::Value::integer((long long)values[k]):json::Value::real(values[k]));
- json::Value*preset=doc.get("preset");if(!preset||preset->type!=json::Value::Object){json::Value o;o.type=json::Value::Object;preset=&doc.set("preset",o);}preset->set("params",params);
- json::Value*pm=doc.get("preset_meta");if(!pm||pm->type!=json::Value::Object){json::Value o;o.type=json::Value::Object;pm=&doc.set("preset_meta",o);}pm->set("name",json::Value::str(name));
- // Keep recovery provenance when the caller explicitly materializes a partial
- // SBF record; ordinary native exports are byte-for-byte unchanged.
- if(metadata)for(const char*key:{"spirebridge_sbf_tail_resolution","spirebridge_sbf_parameter_normalization"})if(const auto*v=metadata->get(key))pm->set(key,*v);
- const std::string text=json::dump(doc);const auto z=deflateRaw(text);std::string payload=b64encode(z.data(),z.size());payload+='\0';
- std::vector<uint8_t> body;auto put=[&](const void*p,size_t n){body.insert(body.end(),(const uint8_t*)p,(const uint8_t*)p+n);};auto be=[&](uint32_t v){uint8_t b[4]={uint8_t(v>>24),uint8_t(v>>16),uint8_t(v>>8),uint8_t(v)};put(b,4);};
- put("FPCh",4);be(1);put("Spr2",4);be(1);be(725);std::string nm=name.substr(0,27);nm.resize(28,'\0');put(nm.data(),28);be(uint32_t(payload.size()));put(payload.data(),payload.size());
- out.insert(out.end(),{'C','c','n','K'});const uint32_t len=uint32_t(body.size());out.push_back(uint8_t(len>>24));out.push_back(uint8_t(len>>16));out.push_back(uint8_t(len>>8));out.push_back(uint8_t(len));out.insert(out.end(),body.begin(),body.end());return out;}
-// Default export preserves stored numbers/schema defaults (Python parity).
-// Explicit SBF normalization exports effective engine values, retaining provenance metadata.
-inline bool exportValues(const Preset&p,std::vector<double>&out,std::vector<uint8_t>&integer,std::vector<int>*defaulted,std::string&err,bool allowRetainedSbfTail=false,bool allowSbfParameterNormalization=false){
- if(allowSbfParameterNormalization&&p.format=="sbf-0920"){
-  bool changed=false;for(size_t i=0;i<p.values.size();i++){float v=nativeParameterEngineValue(int(i),p.values[i]);changed=changed||std::memcmp(&v,&p.values[i],4)!=0;}
-  if(p.sbfTailResolved){float v=nativeParameterEngineValue(int(p.values.size()),p.sbfTailValue);changed=changed||std::memcmp(&v,&p.sbfTailValue,4)!=0;}
-  if(changed){std::vector<float>v;if(!playableValues(p,v,err,allowRetainedSbfTail))return false;
-   Preset canonical=p;canonical.values=v;canonical.exact.clear();canonical.exactInteger.clear();canonical.rangeViolations.clear();canonical.incomplete=canonical.sbfTailResolved=false;canonical.declaredCount=schema::parameter_count;
-   if(defaulted)for(int i=p.declaredCount;i<schema::parameter_count;i++)if(i<722||!(p.sbfPerformanceMask&(1u<<(i-722))))defaulted->push_back(i);
-   return exportValues(canonical,out,integer,nullptr,err,false,false);
-  }
- }
- if(!p.rangeViolations.empty()){err="Positional native export refused: values outside nominal range require an explicit interpretation rule";return false;}
- if(!p.unmapped.empty()){err="Cannot encode unnamed/native-index-unknown parameters in positional state: "+p.unmapped[0];return false;}
- const bool resolved=p.incomplete&&p.sbfTailResolved&&allowRetainedSbfTail;
- if(p.incomplete&&!resolved){err="Incomplete record";return false;}
- if(resolved&&(!std::isfinite(p.sbfTailValue)||p.sbfTailValue<0||p.sbfTailValue>1)){err="Invalid Native retained SBF tail";return false;}out.assign(schema::parameter_count,0.0);integer.assign(schema::parameter_count,0);
- for(int i=0;i<schema::parameter_count;i++){bool have=p.nameKeyed?p.present[i]:size_t(i)<p.values.size();
-  if(have){out[i]=p.exact.empty()?double(p.values[i]):p.exact[i];integer[i]=p.exactInteger.empty()?0:p.exactInteger[i];}else if(i>=722&&i<725&&(p.sbfPerformanceMask&(1u<<(i-722)))){out[i]=double(p.sbfPerformance[i-722]);integer[i]=1;}else if(resolved&&size_t(i)==p.values.size()){out[i]=double(p.sbfTailValue);}else{out[i]=schema::parameters[i].defaultNormalized;integer[i]=schema::parameters[i].defaultIsInteger;if(defaulted)defaulted->push_back(i);}}
- return true;}
-inline std::string xmlEscape(const std::string&s){std::string o;for(char c:s){if(c=='&')o+="&amp;";else if(c=='<')o+="&lt;";else if(c=='>')o+="&gt;";else o+=c;}return o;}
-// .aupreset (formats.py export_aupreset): XML plist with the FXP as vstdata (base64 wrapped at 76 chars like plistlib).
-inline std::string exportAupreset(const std::string&name,const std::vector<uint8_t>&fxp){
- std::string b=b64encode(fxp.data(),fxp.size()),data;for(size_t i=0;i<b.size();i+=68){data+="\t";data+=b.substr(i,68);data+="\n";}
- auto integer=[](uint32_t v){return std::to_string(v);};const uint32_t manu=uint32_t('R')<<24|uint32_t('v')<<16|uint32_t('s')<<8|uint32_t('d'),sub=uint32_t('s')<<24|uint32_t('p')<<16|uint32_t('r')<<8|uint32_t('2'),type=uint32_t('a')<<24|uint32_t('u')<<16|uint32_t('m')<<8|uint32_t('u');
- return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n"
-  "\t<key>ProgramNumber</key>\n\t<integer>0</integer>\n\t<key>manufacturer</key>\n\t<integer>"+integer(manu)+"</integer>\n\t<key>name</key>\n\t<string>"+xmlEscape(name)+"</string>\n"
-  "\t<key>subtype</key>\n\t<integer>"+integer(sub)+"</integer>\n\t<key>type</key>\n\t<integer>"+integer(type)+"</integer>\n\t<key>version</key>\n\t<integer>1</integer>\n\t<key>vstdata</key>\n\t<data>\n"+data+"\t</data>\n</dict>\n</plist>\n";}
+
 }}
 
 

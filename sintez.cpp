@@ -5,7 +5,7 @@
 //   sintez render FILE PRESET OUT.wav [--notes 57,64,69] [--seconds 4] [--release 3] [--rate 48000]
 //                             [--velocity 100] [--set ID=VALUE]... [--switch PRESET@SECONDS]...
 //                             [--note-list FRAME:STATUS:NOTE:VEL,...] [--frames N] [--warm BLOCKS=1] [--bpm 120]   (exact test schedules)
-//   sintez save   FILE PRESET OUT.fxp|OUT.aupreset [--set ID=VALUE]... [--name NAME]
+//   sintez save   FILE PRESET OUT.sintez [--set ID=VALUE]... [--name NAME]
 // PRESET: record number in the file (as `list` prints it) or an exact preset name. Exit code 0 on success; a preset
 // that cannot be played prints the exact reason and exits 3.
 
@@ -62,14 +62,14 @@ int main(int argc,char**argv){
    else{std::fprintf(stderr,"unknown option %s\n",a.c_str());return 2;}}
   EngineSetupOptions o;o.sampleRate=float(rate);o.bpm=float(bpm);const auto&preset=lib.presets[size_t(k)];
   if(preset.sbfTailResolved)std::fprintf(stderr,"warning: %s\n",preset.warnings.back().c_str());
-  if(cmd=="save"){std::vector<double> v;std::vector<uint8_t> integer;std::vector<int> defaulted;std::string err;
-   if(preset.metadataOnly||preset.emptyPayload){std::fprintf(stderr,"cannot save: no sound parameters\n");return 3;}
-   if(!formats::exportValues(preset,v,integer,&defaulted,err,true,true)){std::fprintf(stderr,"cannot save: %s\n",err.c_str());return 3;}
-   for(auto&s:sets){if(!(s.second>=0&&s.second<=1)){std::fprintf(stderr,"value outside [0,1] for %d\n",s.first);return 2;}v[size_t(s.first)]=double(s.second);integer[size_t(s.first)]=0;}
-   const auto fxp=formats::exportFxp(newName,v,&integer,preset.hasNativeState?&preset.nativeState:nullptr,&preset.metadata,err);if(fxp.empty()){std::fprintf(stderr,"cannot save: %s\n",err.c_str());return 3;}
-   std::string path=outPath;const bool au=path.size()>9&&path.substr(path.size()-9)==".aupreset";FILE*f=std::fopen(outPath,"wb");if(!f){std::fprintf(stderr,"cannot write %s\n",outPath);return 2;}
-   if(au){const std::string x=formats::exportAupreset(newName,fxp);std::fwrite(x.data(),1,x.size(),f);}else std::fwrite(fxp.data(),1,fxp.size(),f);std::fclose(f);
-   if(!defaulted.empty())std::fprintf(stderr,"note: %zu newer parameters written with schema defaults (legacy %d-value source)\n",defaulted.size(),preset.declaredCount);
+  if(cmd=="save"){
+   std::vector<float> values;std::string err;
+   if(!formats::playableValues(preset,values,err)){std::fprintf(stderr,"cannot save: %s\n",err.c_str());return 3;}
+   for(auto& edit:sets){
+    if(size_t(edit.first)>=values.size()){std::fprintf(stderr,"unknown control\n");return 2;}
+    values[size_t(edit.first)]=edit.second;
+   }
+   if(!formats::saveSintez(outPath,newName,values,err)){std::fprintf(stderr,"cannot save: %s\n",err.c_str());return 3;}
    std::printf("saved %s\n",outPath);return 0;}
   const Verdict v=verdict(preset,o);if(!v.ok){std::fprintf(stderr,"unsupported: %s\n",v.reason.c_str());return 3;}
   PlayerSession session(o);const SetupStatus st=session.load(v.values.data(),int(v.values.size()));if(!st.ok){std::fprintf(stderr,"unsupported: %s\n",st.text().c_str());return 3;}

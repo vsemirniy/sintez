@@ -4,19 +4,24 @@
 
 **Formats** · VST3 and CLAP on all three platforms · Audio Unit (AU) on Mac
 
-**One preset is included** — Aurora Keys. Play it immediately or load your own Spire banks.
+**128 original presets plus Aurora Keys.** Start with a bass, a wide pad or a tempo-synced arpeggio. Spire banks are optional and supplied by you.
 
-**Download SINTEZ 1.0.0** · [Windows x64](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/SINTEZ-1.0.0-Windows-x64-Setup.exe) · [Mac Intel & Apple Silicon](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/SINTEZ-1.0.0-macOS-Universal.pkg) · [Ubuntu / Debian](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/sintez-plugins_1.0.0-1_amd64.deb) · [Linux x86-64](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/SINTEZ-1.0.0-Linux-x86_64.tar.gz)
+[**Download the latest published installers**](https://github.com/vsemirniy/sintez/releases/latest) · Check the version on the download page. The changes below are for 1.1.0.
 
-[Installation](#install-the-plugin) · [Release notes and checksums](https://github.com/vsemirniy/sintez/releases/tag/v1.0.0) · [Русский](README.ru.md)
+[Installation](#install-the-plugin) · [Release notes and checksums](https://github.com/vsemirniy/sintez/releases/latest) · [Русский](README.ru.md)
 
 ![SINTEZ synthesizer plugin with the Aurora Keys preset, oscillator, filters, modulation and keyboard](assets/sintez-aurora-keys.png)
 
+## What's new in 1.1.0
+
+- **SINTEZ Factory** adds 24 basses, 24 leads, 20 pads, 20 plucks, 16 keys, 16 arpeggios and 8 effects. Click the preset name to open the bank.
+- **Save copy** writes editable, plain-text `.sintez` files. Your original Spire files stay untouched. [Full release notes](CHANGELOG.md)
+
 ## How close does it sound to Spire?
 
-We tuned SINTEZ against Spire 1.5.10, measuring how the sound changes as you move the controls. In our playback test, **all 30 presets in Laniakea Sounds Retrowave** loaded and produced audio, from Bass - Classic to Pluck - Stable.
+Ivan, the creator of SINTEZ, rates the sounds he tried as **about 99% similar to Spire by ear**.
 
-The test checks playback. You may hear differences from Spire, especially with custom waves, unison and effects. [Test method and compatibility](BUILD.md#preset-compatibility)
+We measured how Spire 1.5.10 responds to its controls and tested SINTEZ across **1,028 banks**. In the 1.1.0 playback check, each of the 1,025 banks with an eligible patch produced sound. Three had no qualifying patch. The 99% figure is Ivan's listening impression. Individual patches can differ, especially with custom waves, unison or effects. [Test results and limits](BUILD.md#preset-compatibility)
 
 ## Install the plugin
 
@@ -36,8 +41,8 @@ The Windows and Mac installers are unsigned. The Mac package is not notarized. Y
 ## Play your first sound
 
 1. Reopen your DAW, rescan plugins and add **SINTEZ** to an instrument track.
-2. Click the preset name, choose **Aurora Keys**, then play the on-screen keyboard or a MIDI controller.
-3. Hold a chord and turn **Bright** and **Space**. Record the movement using DAW automation. SINTEZ exposes 144 controls and recalls the sound when you reopen the project.
+2. Click the preset name, choose **SINTEZ Factory** and hold a chord on **PD Polar Night**. Try **AR Midnight Run** with the same notes.
+3. Hold a chord and turn the first and fourth macro knobs. Record the movement using DAW automation. SINTEZ exposes 144 controls and recalls the sound when you reopen the project.
 
 ## Can I use my Spire presets?
 
@@ -45,8 +50,8 @@ Click the preset name, choose **Open bank** and select your file. Pick a preset 
 
 | Action | Formats |
 | --- | --- |
-| Open a preset or sound bank | SWZIP, SBF, SPF, FXP, FXB, AU preset |
-| Export one edited sound with **Save copy** | FXP, AU preset |
+| Open a preset or sound bank | .sintez, SWZIP, SBF, SPF, FXP, FXB, AU preset |
+| Save one sound with **Save copy** | .sintez (open JSON) |
 
 If a preset fails to load, [report a problem](https://github.com/vsemirniy/sintez/issues). Please keep commercial banks private.
 

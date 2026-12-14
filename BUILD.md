@@ -65,13 +65,28 @@ Replace `0` with a supported preset number from the list or an exact name in quo
 
 - Inspect normalized parameter values with `./sintez params "$bank" 0`.
 - Try an edit without changing the bank using `./sintez render "$bank" 0 edit.wav --set 103=0.45`. Parameter 103 controls the first filter cutoff.
-- Save a separate preset using `./sintez save "$bank" 0 edit.fxp --set 103=0.45`. Choose a fresh output path. Use the extension `.aupreset` to export an Audio Unit preset instead.
+- Save an edit with `./sintez save "$bank" 0 edit.sintez --set 103=0.45`. Choose a fresh output path. Spire formats are read-only.
+
+## Open preset format
+
+A `.sintez` file is plain UTF-8 JSON. A single patch has four fields.
+
+| Field | Value |
+| --- | --- |
+| `format` | `"SINTEZ"` |
+| `version` | Integer `1` |
+| `name` | Nonempty string up to 255 UTF-8 bytes |
+| `parameters` | Object keyed by the exact control names in `schema::parameters` in [sintez.hpp](sintez.hpp). Each value is a finite number from 0 to 1. Include all 725 keys, or the first 714 for a legacy voice. |
+
+A bank uses the same format and version, a nonempty string `bank` and an ordered `presets` array of 1–256 objects, each with `name` and `parameters`. The file limit is 8 MiB. Duplicate fields, unknown controls, missing values and unsupported versions are rejected. Control order is flexible. For a first edit, save a copy, change `flt1_cut` to `0.45` in a text editor and reopen the file. The file stores sound settings only. It contains no sample data, library path or proprietary preset container.
 
 ## Preset compatibility
 
-**Retrowave playback test, December 14, 2026.** We built the public C++17 renderer on Intel macOS and opened the Laniakea Sounds Retrowave SWZIP. All 30 named patches (indices 0–29) loaded and rendered four seconds of finite, non-silent stereo audio at 48 kHz, 100 BPM and MIDI velocity 108. We used bass lines, melodies and chords. Blank and initialization slots were excluded. This checks playback in the engine only. It does not measure agreement with Spire or cover other banks or DAW hosts. The test bank is not included.
+**Version 1.1.0 playback check.** We scanned 1,028 SBF bank files with the public C++17 reader. In each file we selected the first readable, named entry whose name did not begin with Init or init. Three files had no such entry. The 1,025 selected sounds all produced finite stereo output with a peak above 0.00001 on at least one channel. We rendered MIDI notes 48, 55 and 60 for one second at 48 kHz, velocity 108 and 110 BPM. The reader also reported 808 diagnostics across the collection. This test covers one sound per eligible bank. It does not certify every entry.
 
-The reader accepts supported variants of SWZIP, SBF, SPF, FXP, FXB and AU presets. Binary AU property lists require CoreFoundation. Export saves one patch at a time as FXP or an XML AU preset. Keep the original file when moving sounds between instruments.
+**Earlier engine comparison.** On November 17, 2026, we compared a development engine with Spire across 131,584 SBF slots. 130,110 slots had relative L2 error below 0.01, 355 exceeded the threshold and 1,119 did not load. The released instrument uses revised oscillator models. The creator's estimate of 99% similarity by ear applies to the sounds they auditioned. It is a subjective impression, independent of those error measurements.
+
+The reader accepts supported variants of SWZIP, SBF, SPF, FXP, FXB and AU presets. Binary AU property lists require CoreFoundation.
 
 The engine uses additive oscillator models and fitted control curves. Development included measuring sound and parameter behavior for compatibility with Spire 1.5.10. The source includes the parameter names, defaults and file format metadata needed to interpret presets. Oscillator cycles are generated during preparation. Some custom waveforms, unison voicings, modulation and effect settings can sound different. Empty entries and unsupported settings may occur. Use `./sintez list "$bank" --json` for line-delimited JSON diagnostics. To report a mismatch, include the format, preset name, MIDI notes, velocity, BPM and sample rate. Please keep commercial banks private.
 
