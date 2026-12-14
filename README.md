@@ -6,9 +6,9 @@
 
 **128 original presets plus Aurora Keys.** Start with a bass, a wide pad or a tempo-synced arpeggio. Spire banks are optional and supplied by you.
 
-[**Download the latest published installers**](https://github.com/vsemirniy/sintez/releases/latest) · Check the version on the download page. The changes below are for 1.1.0.
+**Download SINTEZ 1.1.0** · [Windows x64](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-Windows-x64-Setup.exe) · [Mac Intel & Apple Silicon](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-macOS-Universal.pkg) · [Ubuntu / Debian](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/sintez-plugins_1.1.0-1_amd64.deb) · [Linux x86-64](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-Linux-x86_64.tar.gz)
 
-[Installation](#install-the-plugin) · [Release notes and checksums](https://github.com/vsemirniy/sintez/releases/latest) · [Русский](README.ru.md)
+[Installation](#install-the-plugin) · [Release notes and checksums](https://github.com/vsemirniy/sintez/releases/tag/v1.1.0) · [Русский](README.ru.md)
 
 ![SINTEZ synthesizer plugin with the Aurora Keys preset, oscillator, filters, modulation and keyboard](assets/sintez-aurora-keys.png)
 

@@ -6,9 +6,9 @@
 
 **128 оригинальных пресетов и Aurora Keys.** Начните с баса, объёмного пэда или арпеджио в темпе проекта. Свои банки Spire можно подключить отдельно.
 
-[**Скачать последнюю опубликованную версию**](https://github.com/vsemirniy/sintez/releases/latest) · Сверьте номер на странице загрузки. Ниже описана версия 1.1.0.
+**Скачать SINTEZ 1.1.0** · [Windows x64](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-Windows-x64-Setup.exe) · [Mac Intel и Apple Silicon](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-macOS-Universal.pkg) · [Ubuntu / Debian](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/sintez-plugins_1.1.0-1_amd64.deb) · [Linux x86-64](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-Linux-x86_64.tar.gz)
 
-[Установка](#установка) · [Описание версии и контрольные суммы](https://github.com/vsemirniy/sintez/releases/latest) · [English](README.md)
+[Установка](#установка) · [Описание версии и контрольные суммы](https://github.com/vsemirniy/sintez/releases/tag/v1.1.0) · [English](README.md)
 
 ![Синтезатор SINTEZ с пресетом Aurora Keys, осциллятором, фильтрами, модуляцией и клавиатурой](assets/sintez-aurora-keys.png)
 
