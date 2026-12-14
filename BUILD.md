@@ -69,6 +69,8 @@ Replace `0` with a supported preset number from the list or an exact name in quo
 
 ## Preset compatibility
 
+**Retrowave playback test, December 14, 2026.** We built the public C++17 renderer on Intel macOS and opened the Laniakea Sounds Retrowave SWZIP. All 30 named patches (indices 0–29) loaded and rendered four seconds of finite, non-silent stereo audio at 48 kHz, 100 BPM and MIDI velocity 108. We used bass lines, melodies and chords. Blank and initialization slots were excluded. This checks playback in the engine only. It does not measure agreement with Spire or cover other banks or DAW hosts. The test bank is not included.
+
 The reader accepts supported variants of SWZIP, SBF, SPF, FXP, FXB and AU presets. Binary AU property lists require CoreFoundation. Export saves one patch at a time as FXP or an XML AU preset. Keep the original file when moving sounds between instruments.
 
 The engine uses additive oscillator models and fitted control curves. Development included measuring sound and parameter behavior for compatibility with Spire 1.5.10. The source includes the parameter names, defaults and file format metadata needed to interpret presets. Oscillator cycles are generated during preparation. Some custom waveforms, unison voicings, modulation and effect settings can sound different. Empty entries and unsupported settings may occur. Use `./sintez list "$bank" --json` for line-delimited JSON diagnostics. To report a mismatch, include the format, preset name, MIDI notes, velocity, BPM and sample rate. Please keep commercial banks private.

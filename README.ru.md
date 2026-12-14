@@ -1,12 +1,22 @@
-# SINTEZ — бесплатный синтезатор для Windows, macOS и Linux
+# SINTEZ — бесплатный синтезатор для ваших пресетов Spire
 
-**Плагин VST3 и CLAP для Windows, macOS и Linux. На Mac также доступен Audio Unit (AU).** Играйте на встроенном пресете Aurora Keys или открывайте свои банки Spire без установки Spire. Настройте бас, лид или пэд, запишите партию по MIDI и сохраните звук вместе с проектом.
+**Откройте банк прямо в своей музыкальной программе без установки Spire.** Выберите бас, лид или пэд и сыграйте партию по MIDI. SINTEZ читает настройки пресета и синтезирует каждую ноту в реальном времени. Меняйте осцилляторы, записывайте движение фильтра и сохраняйте свой звук вместе с треком.
+
+**Форматы плагина** · VST3 и CLAP для Windows, macOS и Linux · Audio Unit (AU) для Mac
+
+**В комплекте один пресет** — Aurora Keys. На нём можно играть сразу. Свои пресеты и банки Spire вы подключаете отдельно.
 
 **Скачать SINTEZ 1.0.0** · [Windows x64](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/SINTEZ-1.0.0-Windows-x64-Setup.exe) · [Mac Intel и Apple Silicon](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/SINTEZ-1.0.0-macOS-Universal.pkg) · [Ubuntu / Debian](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/sintez-plugins_1.0.0-1_amd64.deb) · [Linux x86-64](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/SINTEZ-1.0.0-Linux-x86_64.tar.gz)
 
 [Установка](#установка) · [Описание версии и контрольные суммы](https://github.com/vsemirniy/sintez/releases/tag/v1.0.0) · [English](README.md)
 
 ![Синтезатор SINTEZ с пресетом Aurora Keys, осциллятором, фильтрами, модуляцией и клавиатурой](assets/sintez-aurora-keys.png)
+
+## Насколько близко к Spire звучит SINTEZ?
+
+При настройке движка мы измеряли, как меняется звук в Spire 1.5.10 при повороте ручек. В нашем тесте SINTEZ загрузил и воспроизвёл **все 30 пресетов Laniakea Sounds Retrowave** — от Bass - Classic до Pluck - Stable.
+
+В этом тесте мы проверяли воспроизведение. Различия со Spire возможны, особенно на нестандартных волнах, унисоне и эффектах. [Методика теста и совместимость](BUILD.md#preset-compatibility)
 
 ## Установка
 
@@ -31,14 +41,14 @@
 
 ## Как открыть пресеты Spire без Spire
 
-SINTEZ — бесплатная альтернатива Spire для игры и редактирования совместимых пресетов. В библиотеке нажмите **Open bank**, откройте свой файл и выберите звук. Синтезатор генерирует каждую ноту в реальном времени.
+Нажмите на название пресета, выберите **Open bank** и откройте свой файл. Выберите пресет и сыграйте несколько нот. Сохраните изменения через **Save copy**, чтобы оставить исходный файл без изменений.
 
 | Действие | Форматы |
 | --- | --- |
 | Открыть пресет или банк | SWZIP, SBF, SPF, FXP, FXB, AU Preset |
 | Сохранить отдельный пресет через **Save copy** | FXP, AU Preset |
 
-Сторонние банки в комплект не входят. Некоторые пресеты могут звучать иначе или не открываться. [Подробнее о совместимости](BUILD.md#preset-compatibility) · [Сообщить об ошибке](https://github.com/vsemirniy/sintez/issues). Не прикладывайте коммерческие банки к публичным сообщениям.
+Если пресет не открывается, [сообщите об ошибке](https://github.com/vsemirniy/sintez/issues). Не прикладывайте коммерческие банки к публичным сообщениям.
 
 ## Открытый исходный код движка
 
