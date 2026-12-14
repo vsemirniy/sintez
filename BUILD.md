@@ -2,7 +2,7 @@
 
 [Back to SINTEZ](README.md)
 
-SINTEZ ships as C++17 source. Choose the part you need.
+To play SINTEZ in a DAW, [download the free VST3, AU or CLAP plugin](https://github.com/vsemirniy/sintez/releases/latest). This guide covers the C++17 engine and developer tools.
 
 - **Build an app, game or instrument** with the [engine](#embed-the-engine). Your host handles audio output and MIDI input.
 - **Browse banks and render WAV files** with the [command-line tool](#build-the-renderer). This works offline without an audio device.

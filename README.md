@@ -1,29 +1,49 @@
-# SINTEZ · Free synthesizer engine for Spire presets
+# SINTEZ — Free synthesizer plugin
 
-**An open-source alternative to Spire for playing and editing your own sound banks.** Open a bank, play a chord over MIDI and save the sound you like. SINTEZ synthesizes each note in real time, without recorded samples or a Spire installation.
+**VST3 and CLAP for Windows, macOS and Linux. Audio Unit (AU) for Mac.** Play the built-in Aurora Keys sound or open your own Spire presets without installing Spire. Shape a bass, lead or pad, play it over MIDI and save the sound with your DAW project.
 
-[Русский — бесплатный синтезатор для пресетов Spire](README.ru.md) · [Download source](https://github.com/vsemirniy/sintez/archive/refs/heads/main.zip) · [Build guide](BUILD.md)
+**Download SINTEZ 1.0.0** · [Windows x64](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/SINTEZ-1.0.0-Windows-x64-Setup.exe) · [Mac Intel & Apple Silicon](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/SINTEZ-1.0.0-macOS-Universal.pkg) · [Ubuntu / Debian](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/sintez-plugins_1.0.0-1_amd64.deb) · [Linux x86-64](https://github.com/vsemirniy/sintez/releases/download/v1.0.0/SINTEZ-1.0.0-Linux-x86_64.tar.gz)
 
-## Can I play Spire presets without Spire?
+[Installation](#install-the-plugin) · [Release notes and checksums](https://github.com/vsemirniy/sintez/releases/tag/v1.0.0) · [Русский](README.ru.md)
 
-Yes. SINTEZ reads supported banks and presets directly. For example, you can audition a bass from a sound bank, adjust the filter and save the result as a new patch without changing the original bank.
+![SINTEZ synthesizer plugin with the Aurora Keys preset, oscillator, filters, modulation and keyboard](assets/sintez-aurora-keys.png)
 
-| What you want to do | Supported formats |
+## Install the plugin
+
+Close your DAW first. Pick one installer for your system.
+
+| System | Formats | Installation |
+| --- | --- | --- |
+| Windows x64 | VST3, CLAP | Run the EXE and select the formats you want. The editor uses Microsoft Edge WebView2 Runtime. |
+| macOS 12 or later, Intel and Apple Silicon | AU, VST3, CLAP | Open the universal PKG. For Logic Pro, select Audio Unit. |
+| Ubuntu or Debian, amd64 | VST3, CLAP | Install the DEB with your package manager. |
+| Other Linux desktops, x86-64 | VST3, CLAP | Extract the archive and run `./install.sh` without sudo. Keep `uninstall.sh` for removal. |
+
+On Linux the editor needs X11 or XWayland and WebKitGTK 4.1 or 4.0. The binaries target glibc 2.31 or newer.
+
+The Windows and Mac installers are unsigned. The Mac package is not notarized. Your OS may warn or block installation. All three plugin formats passed native tests on Intel macOS. Windows, Linux and Apple Silicon builds have passed packaging and architecture checks. DAW testing on those systems is still pending.
+
+## Play your first sound
+
+1. Reopen your DAW, rescan plugins and add **SINTEZ** to an instrument track.
+2. Click the preset name, choose **Aurora Keys**, then play the on-screen keyboard or a MIDI controller.
+3. Hold a chord and turn **Bright** and **Space**. Record the movement using DAW automation. SINTEZ exposes 144 controls and recalls the sound when you reopen the project.
+
+## Can I use my Spire presets?
+
+Yes. Click **Open bank** in the preset browser and select a sound. SINTEZ is a free alternative to Spire for playing and editing supported presets. Its engine synthesizes notes in real time.
+
+| Action | Formats |
 | --- | --- |
-| Open a Spire bank or preset | SWZIP, SBF, SPF, FXP, FXB, AU presets |
-| Save one edited preset for use in Spire | FXP or AU preset |
-| Preview a melody or chord outside your DAW | Stereo WAV |
+| Open a preset or sound bank | SWZIP, SBF, SPF, FXP, FXB, AU preset |
+| Export one edited sound with **Save copy** | FXP, AU preset |
 
-Bring your own banks. Some patches and format versions can sound different or fail to load. [Check preset compatibility](BUILD.md#preset-compatibility).
+Bring your own banks. Some presets may sound different or fail to load. [Read the compatibility notes](BUILD.md#preset-compatibility) or [report a problem](https://github.com/vsemirniy/sintez/issues). Please keep commercial banks private.
 
-## What can I make with SINTEZ?
+## Open-source C++ synthesizer engine
 
-- **Synthwave bass** — shape the attack with a filter envelope and add movement with the arpeggiator.
-- **Wide pads and leads** — layer oscillators in unison, then add chorus, delay or reverb.
-- **Interactive music** — drive the synth from MIDI, touch controls or events in a game.
+The [MIT-licensed engine](sintez.hpp) can run in a desktop app, mobile instrument or game. The [source archive](https://github.com/vsemirniy/sintez/archive/refs/heads/main.zip) includes the C++17 engine, a command-line preset editor and WAV renderer, and a MIDI player example. For a ready-to-play DAW instrument, use the [plugin installers](https://github.com/vsemirniy/sintez/releases/latest).
 
-## What do I download?
+[Build guide](BUILD.md) · [Embed the engine](BUILD.md#embed-the-engine) · [MIT license](LICENSE)
 
-The MIT-licensed source includes a cross-platform [C++17 engine](sintez.hpp), a preset editor and WAV renderer for the command line, and an example MIDI player. Build the tools or [embed the engine](BUILD.md#embed-the-engine) in a desktop app, mobile instrument or game. The download contains source code only. A ready-to-install VST or AU plug-in is not included.
-
-[MIT license](LICENSE) · SINTEZ is an independent project with no affiliation to Reveal Sound.
+SINTEZ is an independent project with no affiliation to Reveal Sound.
