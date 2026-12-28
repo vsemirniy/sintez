@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<title>SINTEZ</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body><main id="viewport"><div id="size"><div id="stage">
+<svg id="root" xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024" aria-label="SINTEZ synthesizer"></svg>
+</div></div></main>
+<div id="veil" hidden>
+ <div data-do="close" class="dismiss"></div>
+ <svg id="dialog" viewBox="0 0 1536 1024" xmlns="http://www.w3.org/2000/svg"><g id="popup"></g></svg>
+</div>
+<section id="library" role="dialog" aria-modal="true" aria-label="Preset library" hidden>
+ <header>
+  <h1><svg viewBox="0 0 24 24"><path d="M3 5v14m5-12v12m5-14v14m4-13 4 12"/></svg>Preset library</h1>
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+   <input id="query" type="search" placeholder="Search presets or banks" aria-label="Search presets or banks"></label>
+  <button data-do="open"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11zM2 11h20"/></svg>Open bank</button>
+  <button data-do="close" class="close" aria-label="Close library"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+ </header>
+ <div class="browser">
+  <aside><div id="shortcuts"></div><div class="caption">Banks<span id="bankCount"></span></div><div id="banks"></div></aside>
+  <article>
+   <nav id="categories"></nav>
+   <div class="columns"><span></span><button data-do="sort:name">Preset</button><button data-do="sort:type">Type</button><button data-do="sort:bank">Bank</button><span></span></div>
+   <div id="items" tabindex="0" role="listbox" aria-label="Presets"></div>
+  </article>
+ </div>
+ <footer>
+  <button data-do="init">Init</button><button data-do="save">Save copy</button>
+  <div id="selection"><strong id="selName"></strong><small id="selMeta"></small></div>
+  <button data-do="phrase" id="phrase">Note</button>
+  <button id="preview" data-do="preview">Preview</button><button data-do="load" id="load">Load</button>
+ </footer>
+</section>
+<section id="chooser" role="dialog" hidden><b id="label"></b><input id="entry" autocomplete="off"><div id="choices"></div></section>
+<div id="toast" role="status" hidden></div><div id="hint" hidden></div>
+<script src="plugin.js"></script><script src="schema.js"></script><script src="drawing.js"></script><script src="model.js"></script>
+<script src="panels.js"></script><script src="editors.js"></script><script src="actions.js"></script><script src="input.js"></script>
+</body></html>

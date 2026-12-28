@@ -1,0 +1,551 @@
+{
+  "BA Night Cab": {
+    "volume": 0.95
+  },
+  "BA Red Line": {
+    "volume": 0.77346
+  },
+  "BA Reactor": {
+    "volume": 0.95
+  },
+  "BA After Hours": {
+    "volume": 0.53642
+  },
+  "BA Solar Plexus": {
+    "volume": 0.71613
+  },
+  "BA Boot Sequence": {
+    "volume": 0.95
+  },
+  "BA Cobalt": {
+    "volume": 0.95
+  },
+  "BA Metro Dub": {
+    "volume": 0.59724
+  },
+  "BA Side Street": {
+    "volume": 0.95
+  },
+  "BA Furnace": {
+    "volume": 0.66559
+  },
+  "BA Low Orbit": {
+    "volume": 0.95,
+    "mix_osc1": 0.81
+  },
+  "BA Velour": {
+    "volume": 0.66056
+  },
+  "BA Mint Circuit": {
+    "volume": 0.86339,
+    "mix_osc1": 0.81
+  },
+  "BA Switch Yard": {
+    "volume": 0.76813
+  },
+  "BA Kerosene": {
+    "volume": 0.76105
+  },
+  "BA Deep Sleep": {
+    "volume": 0.5192
+  },
+  "BA Latch": {
+    "volume": 0.62089
+  },
+  "BA Black Rubber": {
+    "volume": 0.77262
+  },
+  "BA Slate": {
+    "volume": 0.95
+  },
+  "BA Pocket Funk": {
+    "volume": 0.95,
+    "mix_osc1": 0.81,
+    "mix_osc2": 0.2376,
+    "flt1_cut": 0.392,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "BA Arc Welder": {
+    "volume": 0.95,
+    "mix_osc1": 0.81
+  },
+  "BA Foam": {
+    "volume": 0.95
+  },
+  "BA Tarmac": {
+    "volume": 0.95
+  },
+  "BA End Credits": {
+    "volume": 0.76452
+  },
+  "LD Skywriter": {
+    "volume": 0.90703
+  },
+  "LD Signal Flare": {
+    "volume": 0.95,
+    "mix_osc1": 0.6324,
+    "mix_osc2": 0.54,
+    "osc1_ctrlA": 0.19,
+    "osc1_ctrlB": 0.41,
+    "flt1_cut": 0.632
+  },
+  "LD Salt Air": {
+    "volume": 0.51828
+  },
+  "LD Highway Lights": {
+    "volume": 0.62797
+  },
+  "LD Kite String": {
+    "volume": 0.6064
+  },
+  "LD Arcade Kiss": {
+    "volume": 0.91047
+  },
+  "LD Red Shift": {
+    "volume": 0.56929
+  },
+  "LD Sea Glass": {
+    "volume": 0.95
+  },
+  "LD Last Train": {
+    "volume": 0.87947
+  },
+  "LD Mirror Signal": {
+    "volume": 0.95
+  },
+  "LD Parallax": {
+    "volume": 0.73315
+  },
+  "LD Firebird": {
+    "volume": 0.95
+  },
+  "LD Wonder Wire": {
+    "volume": 0.95,
+    "mix_osc1": 0.6324,
+    "mix_osc2": 0.54,
+    "osc1_ctrlA": 0.19,
+    "osc1_ctrlB": 0.41,
+    "flt1_cut": 0.592
+  },
+  "LD Transistor": {
+    "volume": 0.47323
+  },
+  "LD Snow Angel": {
+    "volume": 0.85718
+  },
+  "LD Hot Chrome": {
+    "volume": 0.74181
+  },
+  "LD Velvet Rope": {
+    "volume": 0.54901
+  },
+  "LD Sun Halo": {
+    "volume": 0.71049
+  },
+  "LD Nickel": {
+    "volume": 0.78199
+  },
+  "LD Comet Tail": {
+    "volume": 0.95
+  },
+  "LD Contour": {
+    "volume": 0.77918
+  },
+  "LD Lantern": {
+    "volume": 0.95
+  },
+  "LD Roadster": {
+    "volume": 0.95
+  },
+  "LD North Star": {
+    "volume": 0.51711
+  },
+  "PD Polar Night": {
+    "volume": 0.26388
+  },
+  "PD Silk Screen": {
+    "volume": 0.21225
+  },
+  "PD Blue Hour": {
+    "volume": 0.4524
+  },
+  "PD Vacuum Tube": {
+    "volume": 0.23504
+  },
+  "PD Moon Pool": {
+    "volume": 0.40475
+  },
+  "PD Airlock": {
+    "volume": 0.27202
+  },
+  "PD Neon Choir": {
+    "volume": 0.35786
+  },
+  "PD Late Summer": {
+    "volume": 0.48948
+  },
+  "PD Soft Focus": {
+    "volume": 0.19909
+  },
+  "PD Opal": {
+    "volume": 0.2124
+  },
+  "PD Stratosphere": {
+    "volume": 0.37819
+  },
+  "PD Frost Garden": {
+    "volume": 0.40839
+  },
+  "PD Copper Sky": {
+    "volume": 0.4463
+  },
+  "PD Tides": {
+    "volume": 0.23716
+  },
+  "PD Old Cinema": {
+    "volume": 0.24216
+  },
+  "PD Cold Front": {
+    "volume": 0.52369
+  },
+  "PD Lunar Dust": {
+    "volume": 0.44776
+  },
+  "PD Greenhouse": {
+    "volume": 0.52635
+  },
+  "PD High Clouds": {
+    "volume": 0.30307
+  },
+  "PD Dark Water": {
+    "volume": 0.21335
+  },
+  "PL Sea Spray": {
+    "volume": 0.73239,
+    "mix_osc1": 0.8556,
+    "mix_osc2": 0.2851,
+    "flt1_cut": 0.432,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Jade": {
+    "volume": 0.67191,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Trip Wire": {
+    "volume": 0.79929,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Night Bloom": {
+    "volume": 0.43564,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Marble": {
+    "volume": 0.59821,
+    "mix_osc1": 0.744,
+    "mix_osc2": 0.297,
+    "flt1_cut": 0.722,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Slide Rule": {
+    "volume": 0.7153,
+    "mix_osc1": 0.6324,
+    "mix_osc2": 0.63,
+    "flt1_cut": 0.462,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Honey Drop": {
+    "volume": 0.60321,
+    "mix_osc1": 0.7812,
+    "mix_osc2": 0.2614,
+    "flt1_cut": 0.592,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Dry Bamboo": {
+    "volume": 0.8078,
+    "mix_osc1": 0.7316,
+    "mix_osc2": 0.4455,
+    "flt1_cut": 0.662,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Fountain": {
+    "volume": 0.44581,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Blue Chip": {
+    "volume": 0.58114,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Porcelain": {
+    "volume": 0.3925,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Spark Gap": {
+    "volume": 0.95,
+    "mix_osc1": 0.7812,
+    "mix_osc2": 0.4099,
+    "flt1_type": 0.001001,
+    "flt1_cut": 0.52,
+    "env1_dec": 0.37,
+    "env1_sus": 0.085,
+    "env1_sll": 0.085,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Violet Rain": {
+    "volume": 0.73923,
+    "mix_osc1": 0.8556,
+    "mix_osc2": 0.2336,
+    "flt1_cut": 0.572,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Rubidium": {
+    "volume": 0.58202,
+    "mix_osc1": 0.8184,
+    "mix_osc2": 0.5475,
+    "flt1_cut": 0.672,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Elastic": {
+    "volume": 0.50358,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Wire Harp": {
+    "volume": 0.81284,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Granite": {
+    "volume": 0.50396,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Lucent": {
+    "volume": 0.40746,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Chasing Cars": {
+    "volume": 0.55811,
+    "mix_osc1": 0.8556,
+    "mix_osc2": 0.3623,
+    "flt1_cut": 0.522,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "PL Raindial": {
+    "volume": 0.58352,
+    "mix_osc1": 0.744,
+    "mix_osc2": 0.398,
+    "flt1_cut": 0.712,
+    "env1_dec_crv": 0.53,
+    "env2_dec_crv": 0.41
+  },
+  "KB Porch Light": {
+    "volume": 0.46874
+  },
+  "KB Electric Blue": {
+    "volume": 0.82125
+  },
+  "KB Sunday Suit": {
+    "volume": 0.77757
+  },
+  "KB Pearly Gates": {
+    "volume": 0.21644
+  },
+  "KB Orchid": {
+    "volume": 0.50436
+  },
+  "KB Maple": {
+    "volume": 0.42635,
+    "mix_osc1": 0.7316,
+    "mix_osc2": 0.2851,
+    "flt1_cut": 0.612,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "KB Cassette": {
+    "volume": 0.30404
+  },
+  "KB Sundial": {
+    "volume": 0.76251
+  },
+  "KB Disco Hall": {
+    "volume": 0.4895
+  },
+  "KB Wurling": {
+    "volume": 0.50058
+  },
+  "KB Calliope": {
+    "volume": 0.18377
+  },
+  "KB Light Leak": {
+    "volume": 0.4914
+  },
+  "KB Felt Tip": {
+    "volume": 0.85581
+  },
+  "KB Solstice": {
+    "volume": 0.61966
+  },
+  "KB Mint Tea": {
+    "volume": 0.46938
+  },
+  "KB Ferry Lights": {
+    "volume": 0.55107
+  },
+  "AR Midnight Run": {
+    "volume": 0.63894,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Mainframe": {
+    "volume": 0.60489,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Carousel": {
+    "volume": 0.58183,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Ratchet": {
+    "volume": 0.69522,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Trellis": {
+    "volume": 0.41524,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Slalom": {
+    "volume": 0.45346,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Railway": {
+    "volume": 0.5592,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Hourglass": {
+    "volume": 0.35003,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Commuter": {
+    "volume": 0.35619,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Salt Flats": {
+    "volume": 0.71658,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Nylon Steps": {
+    "volume": 0.55987,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Rock Pool": {
+    "volume": 0.46606,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Flywheel": {
+    "volume": 0.84545,
+    "mix_osc1": 0.8556,
+    "mix_osc2": 0.202,
+    "flt1_cut": 0.512,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Belt Drive": {
+    "volume": 0.36897,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR Laterna": {
+    "volume": 0.67749,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "AR City Loop": {
+    "volume": 0.69734,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "FX Launch Window": {
+    "volume": 0.95,
+    "mix_osc1": 0.6324,
+    "mix_osc2": 0.099,
+    "flt1_cut": 0.412,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "FX Ion Storm": {
+    "volume": 0.66778,
+    "mix_osc1": 0.65,
+    "mix_osc2": 0.42,
+    "flt1_cut": 0.732,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "FX Rubber Duck": {
+    "volume": 0.71329,
+    "mix_osc1": 0.6696,
+    "mix_osc2": 0.5655,
+    "flt1_cut": 0.582,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "FX Downlink": {
+    "volume": 0.53713,
+    "mix_osc1": 0.744,
+    "mix_osc2": 0.2732,
+    "flt1_cut": 0.722,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "FX Air Brake": {
+    "volume": 0.68472,
+    "mix_osc1": 0.64,
+    "mix_osc2": 0.47,
+    "flt1_cut": 0.532,
+    "env1_sus": 0.21,
+    "env1_sll": 0.21,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "FX Buoy": {
+    "volume": 0.40821,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "FX Broken VHS": {
+    "volume": 0.31311,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  },
+  "FX Event Horizon": {
+    "volume": 0.53871,
+    "env1_dec_crv": 0.61,
+    "env2_dec_crv": 0.41
+  }
+}
