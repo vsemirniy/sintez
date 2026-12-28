@@ -34,9 +34,11 @@ Close your DAW first. Pick one installer for your system.
 | Ubuntu or Debian, amd64 | VST3, CLAP | Install the DEB with your package manager. |
 | Other Linux desktops, x86-64 | VST3, CLAP | Extract the archive and run `./install.sh` without sudo. Keep `uninstall.sh` for removal. |
 
-On Linux the editor needs X11 or XWayland and WebKitGTK 4.1 or 4.0. The binaries target glibc 2.31 or newer.
+The prebuilt Linux binaries target glibc 2.31 or newer and need X11 or XWayland and WebKitGTK 4.1 or 4.0.
 
-The Windows and Mac installers are unsigned. The Mac package is not notarized. Your OS may warn or block installation. All three plugin formats passed native tests on Intel macOS. Windows, Linux and Apple Silicon builds have passed packaging and architecture checks. DAW testing on those systems is still pending.
+[Build VST3 and CLAP from source on Linux x86-64](LINUX.md) · Ubuntu, Debian, Arch and Manjaro. Includes troubleshooting for the blank editor reported in [#1](https://github.com/vsemirniy/sintez/issues/1).
+
+The Windows and Mac installers are unsigned. The Mac package is not notarized. Your OS may warn or block installation. All three plugin formats passed native tests on Intel macOS. We tested the editor and audio of both Linux source builds in Qtractor on Debian and Arch Linux x86-64. Windows and Apple Silicon builds have passed packaging and architecture checks.
 
 ## Play your first sound
 

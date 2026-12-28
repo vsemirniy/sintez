@@ -1,0 +1,136 @@
+# name | core + layer | register | filter | cutoff | contour | attack ms | decay ms | sustain | release ms | space | motion
+[BA]
+Night Cab|saw sine|sub 2 38 29 3 260 65 93 dry pulse
+Red Line|square saw|same 1 43 23 2 155 53 73 grit fast
+Reactor|fm tri|sub 3 60 17 1 307 34 88 dry slow
+After Hours|tri sine|sub 1 38 13 8 410 77 161 tape slow
+Solar Plexus|pwm saw|sub 4 46 27 3 240 56 119 flange pulse
+Boot Sequence|saw sync|up 2 35 45 2 104 25 52 grit fast
+Cobalt|wool square|same 3 53 16 6 620 69 145 chorus slow
+Metro Dub|sine sine|up 1 45 14 9 530 64 180 dub slow
+Side Street|square tri|sub 2 32 41 2 186 38 96 dry swing
+Furnace|sync saw|same 4 52 21 3 390 71 102 grit fast
+Low Orbit|saw saw|same 3 40 14 20 1060 92 281 wide drift
+Velour|tri wool|same 1 41 12 9 260 77 128 tape drift
+Mint Circuit|pwm square|up 3 42 39 2 173 25 63 flange fast
+Switch Yard|fm saw|same 2 47 28 1 219 52 68 grit swing
+Kerosene|brass tri|sub 4 44 31 4 455 75 162 phaser slow
+Deep Sleep|sine tri|same 1 34 10 5 810 86 205 dry drift
+Latch|pulse sine|sub 2 46 19 2 83 99 72 dry fast
+Black Rubber|saw square|sub 3 31 51 3 289 23 91 grit swing
+Slate|reed saw|same 4 59 12 8 510 64 142 tape pulse
+Pocket Funk|square fm|up 1 35 34 1 220 43 86 phaser swing
+Arc Welder|sync sine|sub 2 48 30 3 157 55 95 flange fast
+Foam|wool tri|up 3 48 20 11 338 65 176 chorus drift
+Tarmac|saw brass|same 4 38 26 6 434 86 123 dry pulse
+End Credits|pulse saw|sub 1 37 32 16 655 70 240 wide slow
+[LD]
+Skywriter|saw saw|same 1 68 13 9 470 86 362 vista drift
+Signal Flare|sync saw|up 2 59 26 4 264 64 207 echo fast
+Salt Air|tri breath|same 3 73 11 53 441 83 510 hall vibrato
+Highway Lights|pwm saw|same 1 66 16 7 725 84 295 wide slow
+Kite String|square sine|up 3 61 19 16 302 76 331 tape vibrato
+Arcade Kiss|pulse square|up 1 77 9 2 164 61 136 echo swing
+Red Shift|brass saw|same 4 54 28 78 532 94 347 grit slow
+Sea Glass|glass tri|same 1 71 17 18 673 53 610 hall shimmer
+Last Train|reed square|same 2 56 24 31 427 71 281 tape vibrato
+Mirror Signal|saw sine|up 3 64 24 8 380 73 310 flange pulse
+Parallax|fm wool|same 4 73 8 5 530 69 204 dub slow
+Firebird|saw saw|fifth 2 66 15 13 813 92 456 vista drift
+Wonder Wire|sync reed|sub 1 55 30 4 242 47 151 chorus fast
+Transistor|square saw|same 4 63 23 6 211 72 118 grit pulse
+Snow Angel|air sine|up 3 76 14 101 900 73 514 hall drift
+Hot Chrome|pwm fm|sub 2 59 19 11 556 87 234 phaser swing
+Velvet Rope|tri saw|same 1 59 18 26 488 82 291 wide vibrato
+Sun Halo|vowel saw|same 3 78 9 42 618 77 435 vista drift
+Nickel|fm square|up 4 64 23 3 332 66 166 echo fast
+Comet Tail|saw glass|up 1 69 16 28 816 64 651 dub shimmer
+Contour|reed tri|sub 3 58 22 17 572 78 314 chorus vibrato
+Lantern|pulse wool|same 2 65 18 38 492 62 450 hall slow
+Roadster|brass sync|same 4 61 25 10 360 78 175 flange pulse
+North Star|sine saw|up 1 70 9 35 604 81 423 vista vibrato
+[PD]
+Polar Night|wool saw|up 1 42 16 820 2260 78 2360 hall drift
+Silk Screen|tri air|same 3 57 11 340 1870 87 1580 wide shimmer
+Blue Hour|saw saw|same 2 44 19 540 3100 69 2180 vista slow
+Vacuum Tube|square wool|sub 1 48 12 281 2180 90 1070 phaser drift
+Moon Pool|glass tri|up 3 69 13 406 2260 57 2540 dub shimmer
+Airlock|air breath|same 4 64 10 1210 3690 78 2710 hall slow
+Neon Choir|vowel tri|same 1 65 18 590 1740 84 1950 wide drift
+Late Summer|brass saw|same 3 50 20 180 1280 86 1010 chorus slow
+Soft Focus|pwm sine|sub 2 45 10 475 2120 76 1640 tape pulse
+Opal|sine glass|up 1 72 14 831 1740 88 2130 hall shimmer
+Stratosphere|saw reed|fifth 3 56 12 1050 2800 82 1740 vista drift
+Frost Garden|glass air|same 4 70 9 648 2120 64 2630 phaser slow
+Copper Sky|reed square|up 1 46 26 322 1770 71 1530 chorus drift
+Tides|tri pwm|same 2 60 13 810 3450 87 1790 dub pulse
+Old Cinema|wool reed|sub 3 49 18 281 2150 75 1310 tape vibrato
+Cold Front|sync saw|same 4 43 12 680 3390 90 1970 flange slow
+Lunar Dust|fm breath|up 1 61 17 510 2280 68 2130 hall shimmer
+Greenhouse|saw glass|up 3 52 23 150 1430 64 1280 wide slow
+High Clouds|air vowel|same 1 75 8 930 4180 78 2470 vista drift
+Dark Water|pulse sine|sub 2 41 9 630 3500 91 2150 phaser pulse
+[PL]
+Sea Spray|saw tri|up 1 39 42 2 240 4 234 echo swing
+Jade|glass sine|same 3 74 14 6 503 9 547 hall shimmer
+Trip Wire|pulse saw|same 2 47 33 1 117 3 75 grit fast
+Night Bloom|wool tri|up 4 51 28 9 561 10 477 vista drift
+Marble|fm sine|up 1 68 18 1 336 3 318 tape slow
+Slide Rule|sync tri|sub 3 42 39 3 258 13 185 flange pulse
+Honey Drop|square glass|up 2 55 23 6 384 7 370 dub swing
+Dry Bamboo|reed sine|same 1 62 19 1 135 0 98 dry fast
+Fountain|tri air|up 3 64 22 8 520 18 429 wide shimmer
+Blue Chip|pwm square|same 4 48 37 2 187 8 127 chorus pulse
+Porcelain|sine fm|up 1 77 15 4 697 5 628 hall drift
+Spark Gap|brass saw|same 2 34 54 1 219 0 116 phaser fast
+Violet Rain|saw reed|up 3 53 36 7 404 11 353 vista slow
+Rubidium|glass pulse|sub 1 63 29 2 274 4 256 echo swing
+Elastic|pulse tri|up 4 41 44 5 341 7 138 tape pulse
+Wire Harp|reed glass|up 1 69 20 3 761 8 754 wide vibrato
+Granite|square saw|sub 2 43 26 1 232 14 153 grit fast
+Lucent|air sine|same 3 71 14 11 670 3 674 dub shimmer
+Chasing Cars|saw pwm|same 1 48 35 3 330 11 210 echo slow
+Raindial|fm wool|same 4 67 19 6 431 7 320 phaser swing
+[KB]
+Porch Light|tri sine|up 1 54 24 7 1610 24 471 tape drift
+Electric Blue|fm sine|same 3 71 17 3 1420 15 284 chorus slow
+Sunday Suit|wool fm|up 1 58 22 9 2030 18 663 wide vibrato
+Pearly Gates|sine sine|up 3 79 8 7 770 92 176 phaser slow
+Orchid|glass wool|same 4 67 14 21 1280 31 730 hall shimmer
+Maple|reed tri|up 2 57 23 4 830 5 156 dry swing
+Cassette|square tri|same 1 51 15 18 1180 62 310 tape vibrato
+Sundial|air glass|up 3 75 14 12 1750 20 906 vista shimmer
+Disco Hall|pwm saw|same 1 60 18 27 670 48 179 chorus pulse
+Wurling|tri reed|same 2 55 28 6 943 23 249 grit slow
+Calliope|sine pulse|fifth 4 75 9 9 930 88 205 echo vibrato
+Light Leak|wool glass|up 1 59 26 34 2200 33 831 hall drift
+Felt Tip|fm breath|same 3 53 19 6 1150 9 251 dry slow
+Solstice|saw tri|up 2 49 24 64 1870 59 615 vista pulse
+Mint Tea|reed sine|same 1 63 15 13 1490 41 433 phaser swing
+Ferry Lights|glass square|sub 3 68 21 9 1530 17 530 dub shimmer
+[AR]
+Midnight Run|saw sine|sub 2 39 34 1 149 14 65 dry pulse
+Mainframe|pulse tri|up 1 56 26 3 117 39 83 echo fast
+Carousel|glass sine|same 3 72 13 8 419 27 346 hall shimmer
+Ratchet|sync saw|same 4 47 29 2 101 23 63 grit swing
+Trellis|tri square|up 1 57 22 5 246 14 162 dub drift
+Slalom|pwm saw|sub 3 49 31 3 234 38 115 flange pulse
+Railway|square sine|same 2 42 37 1 165 17 96 tape fast
+Hourglass|sine glass|up 1 73 13 7 511 29 374 vista shimmer
+Commuter|brass tri|same 4 45 32 11 214 36 121 chorus swing
+Salt Flats|fm sine|up 3 66 16 3 311 9 184 wide drift
+Nylon Steps|reed tri|same 1 53 31 6 284 16 119 echo slow
+Rock Pool|wool pulse|sub 2 46 20 12 336 32 276 dub pulse
+Flywheel|saw sync|up 3 47 39 2 144 25 73 phaser fast
+Belt Drive|square saw|same 4 52 37 3 231 17 105 grit swing
+Laterna|glass air|up 1 70 18 9 647 27 417 hall shimmer
+City Loop|pulse wool|same 2 42 32 5 257 30 169 wide pulse
+[FX]
+Launch Window|sync breath|up 1 37 50 1130 1780 75 1070 vista fast
+Ion Storm|breath glass|same 3 69 21 420 1870 39 1660 phaser pulse
+Rubber Duck|vowel square|sub 2 54 39 1 248 4 128 echo swing
+Downlink|fm saw|up 4 68 22 2 781 8 660 dub shimmer
+Air Brake|breath pulse|sub 3 49 40 3 1110 1 530 flange slow
+Buoy|sine fm|fifth 1 71 18 17 632 23 902 hall vibrato
+Broken VHS|pwm reed|same 2 56 29 64 1350 56 810 tape drift
+Event Horizon|saw vowel|sub 4 38 36 2090 3750 78 2610 vista slow
