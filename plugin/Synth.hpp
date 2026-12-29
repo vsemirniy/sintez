@@ -70,7 +70,7 @@ class Synth final:public Plugin {
     const char* getLabel()const override{return "SINTEZ";}
     const char* getMaker()const override{return "SINTEZ";}
     const char* getLicense()const override{return "MIT";}
-    uint32_t getVersion()const override{return 0x10100;}
+    uint32_t getVersion()const override{return 0x10200;}
     void initParameter(uint32_t,Parameter&) override;
     float getParameterValue(uint32_t i)const override{return read(automation()[i]);}
     void setParameterValue(uint32_t i,float v)override{

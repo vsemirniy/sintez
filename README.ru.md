@@ -6,16 +6,20 @@
 
 **128 оригинальных пресетов и Aurora Keys.** Начните с баса, объёмного пэда или арпеджио в темпе проекта. Свои банки Spire можно подключить отдельно.
 
-**Скачать SINTEZ 1.1.0** · [Windows x64](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-Windows-x64-Setup.exe) · [Mac Intel и Apple Silicon](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-macOS-Universal.pkg) · [Ubuntu / Debian](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/sintez-plugins_1.1.0-1_amd64.deb) · [Linux x86-64](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-Linux-x86_64.tar.gz)
+**Скачать SINTEZ 1.2.0** · [Windows x64](https://github.com/vsemirniy/sintez/releases/download/v1.2.0/SINTEZ-1.2.0-Windows-x64-Setup.exe) · [Mac Intel и Apple Silicon](https://github.com/vsemirniy/sintez/releases/download/v1.2.0/SINTEZ-1.2.0-macOS-Universal.pkg) · [Ubuntu / Debian](https://github.com/vsemirniy/sintez/releases/download/v1.2.0/sintez-plugins_1.2.0-1_amd64.deb) · [Linux x86-64](https://github.com/vsemirniy/sintez/releases/download/v1.2.0/SINTEZ-1.2.0-Linux-x86_64.tar.gz)
 
-[Установка](#установка) · [Описание версии и контрольные суммы](https://github.com/vsemirniy/sintez/releases/tag/v1.1.0) · [English](README.md) · [Поддержать SINTEZ на Ko-fi](https://ko-fi.com/vsmrny)
+[Установка](#установка) · [Описание версии и контрольные суммы](https://github.com/vsemirniy/sintez/releases/tag/v1.2.0) · [English](README.md) · [Поддержать SINTEZ на Ko-fi](https://ko-fi.com/vsmrny)
 
-![Синтезатор SINTEZ с пресетом Aurora Keys, осциллятором, фильтрами, модуляцией и клавиатурой](assets/sintez-aurora-keys.png)
+![Редактор SINTEZ 1.2.0 с пресетом Aurora Keys, спектром, огибающей, LFO и макросами](assets/sintez-aurora-keys.png)
 
-## Что нового в 1.1.0
+## Что нового в 1.2.0
 
-- В банке **SINTEZ Factory** вас ждут 24 баса, 24 лида, 20 пэдов, 20 щипковых звуков, 16 клавишных, 16 арпеджио и 8 эффектов. Нажмите на имя пресета, чтобы открыть библиотеку.
-- **Save copy** сохраняет звук в открытый текстовый файл `.sintez`. Исходные файлы Spire остаются без изменений. [Все изменения](CHANGELOG.md)
+- **Увеличение отдельных секций.** Нажмите лупу у логотипа SINTEZ и выберите осцилляторы, фильтры с микшером, нижний редактор или макросы. Клавиатура останется на месте. Esc вернёт общий вид.
+- **Быстрый выбор звука.** Ищите по названию пресета или банка. В списке результатов стрелки перемещают выделение, пробел даёт прослушать звук, Enter загружает его. Один щелчок загружает пресет сразу.
+- **Переход к модуляции.** Нажмите на назначение макроса, чтобы открыть его в матрице. Индикатор рядом с ручкой показывает, какие источники на неё влияют.
+- **Точная настройка эквалайзера.** Когда точки полос совпадают, у каждой появляется отдельная ручка. Удерживайте Shift для точной подстройки.
+
+Исправили одну из причин чёрного окна на Linux и ошибку, из-за которой при открытии проекта могли пропадать названия пресета и макросов. Звуковой движок, заводские пресеты и 144 параметра автоматизации остались прежними. [Все изменения](CHANGELOG.md)
 
 ## Насколько близко к Spire звучит SINTEZ?
 
@@ -34,11 +38,13 @@
 | Ubuntu или Debian, amd64 | VST3, CLAP | Установите DEB через менеджер пакетов. |
 | Другие дистрибутивы Linux, x86-64 | VST3, CLAP | Распакуйте архив целиком и выполните `./install.sh` без sudo. Для удаления сохраните `uninstall.sh`. |
 
+**Обновление из архива Linux.** Если ранее ставили SINTEZ из tar.gz, перед установкой запустите `./uninstall.sh` из предыдущего архива. Сохраняйте свои пресеты вне папок плагина.
+
 Для готовых сборок Linux нужны glibc 2.31 или новее, X11 либо XWayland и WebKitGTK 4.1 или 4.0.
 
 [Собрать VST3 и CLAP из исходников для Linux x86-64](LINUX.md) · Ubuntu, Debian, Arch и Manjaro. В инструкции есть раздел о [чёрном окне редактора](https://github.com/vsemirniy/sintez/issues/1).
 
-Установщики для Windows и Mac без подписи издателя. Пакет для Mac не проходил нотарификацию Apple. Система может показать предупреждение или заблокировать установку. Все три формата прошли тесты на Mac с процессором Intel. На Debian и Arch Linux x86-64 проверили интерфейс и звук обеих сборок из исходников в Qtractor. На Windows и Apple Silicon проверены архитектура и состав пакетов.
+Установщики для Windows и Mac без подписи издателя. Пакет для Mac не проходил нотарификацию Apple. Система может показать предупреждение или заблокировать установку. Все три формата прошли тесты на Mac с процессором Intel. На Debian 13 проверили оба формата в Qtractor под X11, включая MIDI, звук и повторное открытие проектов. На Windows и Apple Silicon проверены архитектура и состав пакетов.
 
 ## Как сыграть первую партию
 

@@ -4,18 +4,35 @@
 <title>SINTEZ</title>
 <link rel="stylesheet" href="theme.css">
 </head>
-<body><main id="viewport"><div id="size"><div id="stage">
+<body>
+<div id="zoomBar" hidden>
+ <div id="moduleStrip" role="group" aria-label="Enlarge module">
+  <button data-do="detail:osc">OSC</button><button data-do="detail:tone">Filters + Mix</button><button data-do="detail:edit">Editor</button><button data-do="detail:macro">Macros</button>
+ </div>
+ <button data-do="pop:preset" id="detailLibrary" aria-label="Preset library">
+  <svg viewBox="0 0 20 18" aria-hidden="true"><path d="M2 3h6l3 3h7v10H2zM2 8h16"/></svg>
+  <span id="detailTitle"></span>
+ </button>
+ <span id="zoomValue"></span>
+ <div id="detailAB" role="group" aria-label="Compare">
+  <button data-do="side:0" aria-label="Compare A">A</button><button data-do="side:1" aria-label="Compare B">B</button>
+ </div>
+ <button data-do="fit">Fit window <svg viewBox="0 0 18 18"><path d="M2 7V2h5m4 0h5v5m0 4v5h-5m-4 0H2v-5"/></svg></button>
+</div>
+<main id="viewport"><div id="size"><div id="stage">
 <svg id="root" xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024" aria-label="SINTEZ synthesizer"></svg>
 </div></div></main>
 <div id="veil" hidden>
  <div data-do="close" class="dismiss"></div>
- <svg id="dialog" viewBox="0 0 1536 1024" xmlns="http://www.w3.org/2000/svg"><g id="popup"></g></svg>
+ <svg id="dialog" role="dialog" aria-modal="true" viewBox="0 0 1536 1024" xmlns="http://www.w3.org/2000/svg"><g id="popup"></g></svg>
 </div>
-<section id="library" role="dialog" aria-modal="true" aria-label="Preset library" hidden>
+<section id="library" role="region" aria-label="Preset library" hidden>
  <header>
-  <h1><svg viewBox="0 0 24 24"><path d="M3 5v14m5-12v12m5-14v14m4-13 4 12"/></svg>Preset library</h1>
+  <h1><svg viewBox="0 0 24 24"><path d="M3 5v14m5-12v12m5-14v14m4-13 4 12"/></svg>Library</h1>
+  <span id="total"></span>
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
-   <input id="query" type="search" placeholder="Search presets or banks" aria-label="Search presets or banks"></label>
+   <input id="query" type="search" placeholder="Search presets or banks" aria-label="Search presets or banks"><button data-do="clearQuery" id="clearQuery" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
+  <button id="clear" data-do="resetFilters" disabled>Reset filters</button>
   <button data-do="open"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11zM2 11h20"/></svg>Open bank</button>
   <button data-do="close" class="close" aria-label="Close library"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
  </header>
@@ -29,12 +46,14 @@
  </div>
  <footer>
   <button data-do="init">Init</button><button data-do="save">Save copy</button>
-  <div id="selection"><strong id="selName"></strong><small id="selMeta"></small></div>
-  <button data-do="phrase" id="phrase">Note</button>
+  <div id="current"><small>Loaded</small><strong id="loadedName"></strong></div>
+  <div id="selection" aria-live="polite"><small id="selMeta"></small><strong id="selName"></strong></div>
+  <button data-do="phrase" aria-label="Audition mode" id="phrase">Note</button>
   <button id="preview" data-do="preview">Preview</button><button data-do="load" id="load">Load</button>
  </footer>
 </section>
-<section id="chooser" role="dialog" hidden><b id="label"></b><input id="entry" autocomplete="off"><div id="choices"></div></section>
+<section id="chooser" role="dialog" hidden><b id="label"></b><button id="closeChooser" aria-label="Close list" hidden>×</button><input id="entry" autocomplete="off"><nav id="groups" aria-label="Parameter group" hidden></nav><div id="choices"></div></section>
+<div id="focusCue" aria-hidden="true" hidden></div>
 <div id="toast" role="status" hidden></div><div id="hint" hidden></div>
 <script src="plugin.js"></script><script src="schema.js"></script><script src="drawing.js"></script><script src="model.js"></script>
 <script src="panels.js"></script><script src="editors.js"></script><script src="actions.js"></script><script src="input.js"></script>

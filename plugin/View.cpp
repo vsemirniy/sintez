@@ -1,3 +1,11 @@
+#if defined(__linux__) && defined(HAVE_X11)
+#include <X11/Xlib.h>
+#include <X11/Xutil.h>
+// Xlib macros collide with the C++ widget and preset headers.
+#undef None
+#undef Status
+#undef Bool
+#endif
 #include "Synth.hpp"
 #include "DistrhoUI.hpp"
 #include "DistrhoPluginUtils.hpp"
@@ -7,6 +15,59 @@
 #include <deque>
 #include <fstream>
 #include <set>
+
+#if defined(__linux__) && defined(HAVE_X11)
+// Some Qtractor versions resize the X11 container without sending the
+// resulting bounds down to the VST3 view, or shrink the CLAP parent past
+// the advertised minimum. Watch the immediate parent only.
+// A separate connection avoids consuming the DAW's or Pugl's event queue.
+class QtractorFrame {
+    ::Display* display=nullptr;
+    ::Window child=0,parent=0;
+    void detach(){
+        if(display) XCloseDisplay(display);
+        display=nullptr;
+    }
+public:
+    ~QtractorFrame(){detach();}
+    bool attach(uintptr_t handle){
+        display=XOpenDisplay(nullptr);
+        if(!display)return false;
+        child=static_cast<::Window>(handle);
+        ::Window root=0,*children=nullptr;
+        unsigned count=0;
+        const bool ok=XQueryTree(display,child,&root,&parent,&children,&count);
+        if(children)XFree(children);
+        if(!ok||!parent||parent==root){detach();return false;}
+        XClassHint hint{};
+        if(!XGetClassHint(display,parent,&hint)){detach();return false;}
+        const bool qtractor=hint.res_class&&std::strcmp(hint.res_class,"Qtractor")==0;
+        if(hint.res_name)XFree(hint.res_name);
+        if(hint.res_class)XFree(hint.res_class);
+        if(!qtractor){detach();return false;}
+        XSelectInput(display,parent,StructureNotifyMask);
+        XFlush(display);
+        return true;
+    }
+    void idle(unsigned width,unsigned height){
+        if(!display)return;
+        int w=0,h=0;
+        while(XPending(display)){
+            XEvent event;
+            XNextEvent(display,&event);
+            if(event.type==DestroyNotify){detach();return;}
+            if(event.type!=ConfigureNotify||event.xconfigure.window!=parent)continue;
+            w=event.xconfigure.width;h=event.xconfigure.height;
+        }
+        // Coalesce all outstanding ConfigureNotify events. If the host has
+        // already resized the child normally, no change is needed.
+        if(w>1&&h>1&&(unsigned(w)!=width||unsigned(h)!=height)){
+            XResizeWindow(display,child,unsigned(w),unsigned(h));
+            XFlush(display);
+        }
+    }
+};
+#endif
 START_NAMESPACE_DISTRHO
 #ifdef __APPLE__
 void closeEditorWebView(WebViewHandle);
@@ -32,6 +93,9 @@ static Text location(){
     return url;
 }
 class View final:public UI {
+#if defined(__linux__) && defined(HAVE_X11)
+    QtractorFrame frame;
+#endif
     Synth* synth=nullptr;
     WebViewHandle web=nullptr;
     bool started=false,ready=false;
@@ -41,6 +105,24 @@ class View final:public UI {
     bool latch=false;
     J dialog;
     uint32_t version=0;
+    uint expandedWidth=0,expandedHeight=0,foldedHeight=0;
+    void keyboardSize(bool show){
+        // Keep a user-sized frame intact across a hide/show pair. A DAW
+        // may deny or constrain a resize, or the user may resize while folded.
+        const uint w=getWidth(),h=getHeight();
+        const uint compact=uint(w*890./1536.);
+        if(!show){
+            expandedWidth=w;expandedHeight=h;foldedHeight=std::min(h,compact);
+            if(foldedHeight!=h)setSize(w,foldedHeight);
+            return;
+        }
+        const uint regular=w==DISTRHO_UI_DEFAULT_WIDTH
+            ?DISTRHO_UI_DEFAULT_HEIGHT:uint(w*(1024./1536.)+.5);
+        const uint height=w==expandedWidth&&(h==foldedHeight||h==expandedHeight)
+            ?expandedHeight:regular;
+        expandedWidth=0;
+        if(h!=height)setSize(w,height);
+    }
     float last[725]{};
     Values trace;
     int previous=-1;
@@ -113,8 +195,15 @@ class View final:public UI {
         int seq=num("seq"),id=num("id");Text op=field(d,"op").s;
         if(op=="ready"){
             version=synth->restored.load();ready=true;
-            for(int i:automation())last[i]=synth->read(i);
-            return reply(seq,"{\"error\":\"\",\"check\":false,\"prefs\":"+synth->prefs+",\"midi\":1,\"patch\":"+synth->patch()+"}");
+            // The editor can recognise a host's decimal display precision
+            // only for fields the host actually exposes to automation.
+            Text automated="[";
+            for(int i:automation()){
+                last[i]=synth->read(i);
+                if(automated.size()>1)automated+=',';
+                automated+=std::to_string(i);
+            }
+            return reply(seq,"{\"error\":\"\",\"check\":false,\"prefs\":"+synth->prefs+",\"midi\":1,\"automation\":"+automated+"],\"patch\":"+synth->patch()+"}");
         }
         if(op=="update"){
             auto v=decode(d);bool replace=field(d,"replace").b;
@@ -147,9 +236,21 @@ class View final:public UI {
                 if(i)bank+=',';bank+=numbers(cycle);
             }
             return reply(seq,bank+"]");
-        }else if(op=="oscTrace"||op=="measure"){
+        }else if(op=="measure"){
+            // Plot inputs are compact display requests, never patches or host edits.
+            const auto& input=field(d,"v");
+            const auto n=input.items.size();
+            if(input.type!=J::Array||(n!=1&&n!=4&&n!=9))return reply(seq,"[]");
+            Values values;values.reserve(n);
+            for(const auto& item:input.items){
+                if(!item.isNumber())return reply(seq,"[]");
+                const auto x=item.number();
+                if(!std::isfinite(x)||x<0||x>1)return reply(seq,"[]");
+                values.push_back(float(x));
+            }
+            return reply(seq,numbers(plots::measure(values)));
+        }else if(op=="oscTrace"){
             auto v=decode(d);if(v.empty())return reply(seq,"[]");
-            if(op=="measure")return reply(seq,numbers(plots::measure(v)));
             int osc=std::clamp(num("osc"),0,3);synth->display.tap.selected=osc;
             return reply(seq,numbers(scope::reference(v,osc)));
         }else if(op=="note"){
@@ -162,7 +263,7 @@ class View final:public UI {
         else if(op=="prefs"){
             Text data;json::dump(data,field(d,"prefs"));synth->prefs=std::move(data);
         }
-        else if(op=="keyboardSize")setSize(getWidth(),uint(getWidth()*(field(d,"show").b?1024.:890.)/1536));
+        else if(op=="keyboardSize")keyboardSize(field(d,"show").b);
         else if(op=="log")std::fprintf(stderr,"SINTEZ: %s\n",field(d,"text").s.c_str());
         reply(seq);
     }
@@ -207,11 +308,18 @@ class View final:public UI {
     void uiIdle()override{
         if(!started&&synth&&getWindow().getNativeWindowHandle()){
             started=true;
+#if defined(__linux__) && defined(HAVE_X11)
+            if(frame.attach(getWindow().getNativeWindowHandle()))
+                setGeometryConstraints(600,347);
+#endif
             WebViewOptions opts([](void* p,char* msg){if(msg)static_cast<View*>(p)->input.emplace_back(msg);},this);
             web=webViewCreate(location().c_str(),getWindow().getNativeWindowHandle(),getWidth(),getHeight(),getScaleFactor(),opts);
             synth->display.visible=web!=nullptr;
         }
         if(!web)return;
+#if defined(__linux__) && defined(HAVE_X11)
+        frame.idle(getWidth(),getHeight());
+#endif
         webViewIdle(web);
         for(int i=0;i<48&&!input.empty();i++){
             auto msg=std::move(input.front());input.pop_front();handle(msg);

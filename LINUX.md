@@ -27,7 +27,7 @@ On Wayland, add `sudo pacman -S --needed xorg-xwayland` if necessary. Use the GT
 
 ## 2. Build as your regular user
 
-Download **Code → Download ZIP** from the branch containing this guide. Extract it and open a terminal in the folder containing `build-linux.py`, `plugin/` and `sintez.hpp`. The original v1.1.0 release tag predates these build files.
+Download the [SINTEZ 1.2.0 source ZIP](https://github.com/vsemirniy/sintez/archive/refs/tags/v1.2.0.zip) for the released version or choose **Code → Download ZIP** on main for the latest sources. Extract the archive and open a terminal in the folder containing `build-linux.py`, `plugin/` and `sintez.hpp`. The original v1.1.0 tag predates these build files.
 
 ```sh
 python3 build-linux.py
@@ -69,11 +69,11 @@ Keep the entire VST3 bundle. Keep **SINTEZ.clap and SINTEZ-UI together** with th
 3. At a low monitoring level, click a key, then send MIDI note 60 from the track. Check the DAW's output meters and listen for the note and release. Click the preset name and select a SINTEZ Factory sound. Close and reopen the editor.
 4. Remove the instrument and repeat with **VST3**. Check the format in the DAW so the same plug-in is not tested twice.
 
-We tested both formats in Qtractor 1.5.4 on Debian 13 and Qtractor 1.7.1 on Arch Linux. Both editors opened and reopened. MIDI input and the on-screen keyboard produced stereo output at 48 kHz. These checks used X11 and a virtual JACK device. Ubuntu, Manjaro and Wayland still need direct testing.
+We tested both formats of the redesigned editor in Qtractor 1.5.4 on Debian 13. Host MIDI and the on-screen keyboard produced stereo audio at 48 kHz. We also resized the editor and reopened projects saved with 1.1.0. The earlier Linux source build was tested in Qtractor 1.7.1 on Arch. These checks used X11 and a virtual JACK device. Ubuntu, Manjaro and Wayland still need direct testing.
 
 ## Black window or missing editor
 
-[Issue #1](https://github.com/vsemirniy/sintez/issues/1) reports an empty window with a scrollbar on Manjaro. We reproduced that symptom with both original v1.1.0 binaries on Debian with Qt WebEngine 5. The editor briefly showed `Object.hasOwn is not a function`. The compatible JavaScript in this tree restored both original editors in that test. The Linux build also selects the WebKitGTK backend consistently when Qt WebEngine is installed. No DSP or layout changes are required.
+[Issue #1](https://github.com/vsemirniy/sintez/issues/1) reports an empty window with a scrollbar on Manjaro. We reproduced that symptom with both original v1.1.0 binaries on Debian with Qt WebEngine 5. The editor briefly showed `Object.hasOwn is not a function`. The compatible JavaScript in this tree restored both original editors in that test. The Linux build also selects the WebKitGTK backend consistently when Qt WebEngine is installed. The 1.2.0 installers include both fixes. We have not confirmed the result on Manjaro itself.
 
 If the problem persists, run these checks from a terminal in the same graphical session as your DAW.
 

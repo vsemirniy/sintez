@@ -78,6 +78,14 @@ def dependencies(tmp):
     if text.count(guard) != 1:
         sys.exit("Unexpected DPF VST3 output parameter guard")
     vst.write_text(text.replace(guard, "if (outparamsptr == nullptr) return;"))
+    # This DPF revision leaves the CLAP version blank. Match getVersion()
+    # in plugin/Synth.hpp, without changing the plug-in ID or host parameters.
+    clap = dpf / "distrho/src/DistrhoPluginCLAP.cpp"
+    text = clap.read_text()
+    blank_version = '// TODO version string\n        "",'
+    if text.count(blank_version) != 1:
+        sys.exit("Unexpected DPF CLAP descriptor")
+    clap.write_text(text.replace(blank_version, '"1.2.0",'))
     return dpf
 
 

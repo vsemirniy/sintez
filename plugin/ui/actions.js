@@ -1,9 +1,10 @@
 'use strict';
-let catalog=[],selected=-1,bank='',category='All',previewID=0,previewing=false,loadToken=0;
+let catalog=[],selected=-1,bank='',category='All',previewID=0,previewing=false,previewOverride=false,loadToken=0;
 const patchKey=id=>id===-2?'SINTEZ/Aurora Keys':catalog[id]&&[catalog[id].file,catalog[id].bank,catalog[id].name,catalog[id].position].join('/');
 const isFavorite=id=>ui.favorites.length>0&&ui.favorites.includes(patchKey(id));
 function favorite(id){
  const k=patchKey(id);if(!k)return;
+ if(previewing&&id===selected&&isFavorite(id)&&(favoritesOnly||category==='Favorites'))stopPreview();
  ui.favorites=isFavorite(id)?ui.favorites.filter(a=>a!==k):[...ui.favorites,k];
  remember();refreshLibrary(false,true);draw();
 }
@@ -58,19 +59,21 @@ function indexLibrary(){
   counts.set(q.bank,(counts.get(q.bank)||0)+1);
  }
  bankNames=[...counts.keys()];
- $('banks').innerHTML=bankNames.map((name,i)=>`<button data-do="bankIndex:${i}" title="${esc(name)}"><span>${esc(name)}</span><em>${counts.get(name)}</em></button>`).join('');
+ $('banks').innerHTML=bankNames.map((name,i)=>`<button data-do="bankIndex:${i}" aria-label="${esc(name)}"><span>${esc(name)}</span><em>${counts.get(name)}</em></button>`).join('');
 }
 indexLibrary();
 // Keep scroll cost independent of the total number of entries.
 function visibleRows(){
  const el=$('items'),list=libraryRows;
+ if(selected!==-1)el.setAttribute('aria-activedescendant','preset-row-'+selected);
+ else el.removeAttribute('aria-activedescendant');
  if(!list.length){el.innerHTML='<div class="empty">No matching presets<button data-do="clearFilters">Clear filters</button></div>';return}
  const first=clamp(Math.floor(el.scrollTop/rowHeight)-4,0,Math.max(0,list.length-1));
  const end=Math.min(list.length,first+Math.ceil(el.clientHeight/rowHeight)+9);
  const spacer=h=>`<div aria-hidden="true" style="height:${h}px"></div>`;
  el.innerHTML=spacer(first*rowHeight)+list.slice(first,end).map((q,i)=>{
-  const on=q.id===selected,fav=isFavorite(q.id);
-  return `<div class="sound ${on?'sel':''} ${q.reason?'invalid':''} ${(first+i)%2?'alt':''}" role="option" aria-selected="${on}" aria-setsize="${list.length}" aria-posinset="${first+i+1}" data-do="select:${q.id}" title="${esc(q.reason||q.name+' · '+q.file)}"><span>${q.id===patch.id||on&&previewing?soundIcon:''}</span><span>${esc(q.name||'(empty)')}</span><span>${q.reason?'Unavailable':kind(q.name)}</span><span>${esc(q.bank)}</span><button aria-label="Favorite ${esc(q.name)}" aria-pressed="${fav}" class="${fav?'star':''}" data-do="star:${q.id}">${starIcon}</button></div>`;
+  const on=q.id===selected,fav=isFavorite(q.id),loaded=q.id===patch.id;
+  return `<div id="preset-row-${q.id}" class="sound ${loaded?'loaded':''} ${on&&previewing?'audition':''} ${on?'sel':''} ${q.reason?'invalid':''} ${(first+i)%2?'alt':''}" role="option" aria-selected="${on}" aria-setsize="${list.length}" aria-posinset="${first+i+1}" data-do="select:${q.id}" aria-label="${esc([q.name,q.bank,q.reason].filter(Boolean).join(' · '))}"><span>${on&&previewing?soundIcon:loaded?symbol('m5 12 4 4 10-10'):''}</span><span>${esc(q.name||'(empty)')}</span><span>${q.reason?'Unavailable':kind(q.name)}</span><span>${esc(q.bank)}</span><button tabindex="${on?0:-1}" aria-label="Favorite ${esc(q.name)}" aria-pressed="${fav}" class="${fav?'star':''}" data-do="star:${q.id}">${starIcon}</button></div>`;
  }).join('')+spacer((list.length-end)*rowHeight);
 }
 $('items').onscroll=()=>{if(ui.pop==='preset')visibleRows()};
@@ -87,6 +90,8 @@ function refreshLibrary(reset=false,keepScroll=false){
  const list=libraryRows=filtered();
  if(!list.some(q=>q.id===selected))selected=list.find(q=>!q.reason)?.id??-1;
  const q=catalog[selected];
+ $('library').classList.toggle('singleBank',!!bank);
+ $('load').classList.toggle('done',!!q&&q.id===patch.id);
  $('load').textContent=q&&q.id===patch.id?'Done':'Load';
  $('load').disabled=$('preview').disabled=!q||!!q.reason;
  $('shortcuts').innerHTML=`<button data-do="allBanks" class="${!bank&&!favoritesOnly?'sel':''}">${stackIcon}<span>All presets</span><em>${(catalog.length+1).toLocaleString('en-US')}</em></button><button data-do="onlyStars" class="${favoritesOnly?'sel':''}">${starIcon}<span>Favorites</span><em>${[starter,...catalog].filter(q=>isFavorite(q.id)).length}</em></button>`;
@@ -104,8 +109,16 @@ function refreshLibrary(reset=false,keepScroll=false){
   const sorted=b.dataset.do==='sort:'+sortKey;
   b.className=sorted?('sorted'+(descending?' desc':'')):'';
  }
- $('selName').textContent=q?.name||'No preset selected';
- $('selMeta').textContent=q?.reason||list.length.toLocaleString('en-US')+' results'+(q?'  ·  '+q.file:'');
+ const same=q&&q.id===patch.id;
+ $('current').hidden=!!same;
+ $('selName').textContent=same?(q.file||q.bank):q?.name||'No preset selected';
+ $('selMeta').textContent=q?.reason||(previewing?'Previewing':same?'Loaded from':'Selection');
+ $('total').textContent=list.length.toLocaleString('en-US')+(list.length===1?' sound':' sounds');
+ $('clear').disabled=!(bank||category!=='All'||favoritesOnly||sortKey);
+ $('clearQuery').hidden=!$('query').value;
+ $('loadedName').textContent=patch.name+(isDirty()?' *':'');
+ $('library').classList.toggle('auditioning',previewing);
+ $('library').classList.toggle('static',!ui.motion);
  $('phrase').textContent=['Note','Chord','Phrase'][ui.phrase];
  $('preview').textContent=previewing?'Stop':'Preview';
  $('preview').classList.toggle('playing',previewing);
@@ -147,6 +160,7 @@ async function banks(open=false){
  for(let q of catalog)if(files.get(q.bank).size>1)
   q.bank=/^factory\d*\.sbf$/.test(q.file)?q.file:q.file.replace(/\.[^.]+$/,'');
  indexLibrary();
+ if(!open&&typeof matchCatalogSound==='function')await matchCatalogSound();
  if(open){
   favoritesOnly=false;ui.pop='preset';category='All';$('query').value='';
   if(result.first>=0){selected=result.first;bank=catalog[selected].bank}
@@ -175,27 +189,39 @@ async function load(id,browsing=false){
  else if(ok&&catalog[id].legacy)notify('Legacy bank · Save copy writes .sintez');
 }
 function neighbor(dir){
- let items=catalog.filter(q=>!q.reason&&(patch.id===-2||!catalog[patch.id]||q.bank===catalog[patch.id].bank));
- if(!items.length)return command('pop:preset');
- let i=items.findIndex(q=>q.id===patch.id);
- return load(items[i<0?(dir>0?0:items.length-1):(i+dir+items.length)%items.length].id);
+ const browsing=ui.pop==='preset';
+ const visible=filtered().filter(q=>!q.reason);
+ const custom=bank||category!=='All'||favoritesOnly||$('query').value||sortKey;
+ let items=browsing||custom&&visible.some(q=>q.id===patch.id)?visible:catalog.filter(q=>!q.reason&&(patch.id===-2||!catalog[patch.id]||q.bank===catalog[patch.id].bank));
+ if(!items.length)return browsing?notify('No matching sounds'):command('pop:preset');
+ const i=items.findIndex(q=>q.id===(browsing?selected:patch.id));
+ const next=items[i<0?(dir>0?0:items.length-1):(i+dir+items.length)%items.length].id;
+ if(browsing){selected=next;refreshLibrary()}
+ return load(next,browsing);
 }
 function stopPreview(){
  previewID++;
  if(!previewing)return;
  previewing=false;
  for(let i=0;i<4;i++)off(9000+i,true);
- queue(true);$('preview').textContent='Preview';$('preview').classList.remove('playing');if(ui.pop==='preset')visibleRows();
+ if(previewOverride){previewOverride=false;queue(true)}
+ if(ui.pop==='preset')refreshLibrary(false,true);
 }
 async function preview(){
  if(previewing){stopPreview();return}
  let token=++previewID;
- previewing=true;$('preview').textContent='Stop';$('preview').classList.add('playing');visibleRows();
+ previewing=true;refreshLibrary(false,true);
  try{
-  const sound=await getPatch(selected);await settle();
+  const sound=selected===patch.id?null:await getPatch(selected);
+  await settle();
   if(token!==previewID)return;
-  await host('update',{v:sound.v,name:sound.name,replace:true});
-  if(token!==previewID)return;
+  // Play the active A/B draft in place, including unsaved edits. A different
+  // row is temporarily installed and then restored by stopPreview().
+  if(sound){
+   previewOverride=true;
+   await host('update',{v:sound.v,name:sound.name,replace:true});
+   if(token!==previewID)return;
+  }
   let notes=[[60],[48,55,60,64],[48,55,60,62]][ui.phrase];
   for(let i=0;i<notes.length;i++){
    note(9000+i,notes[i],90);
@@ -216,13 +242,25 @@ async function save(){
   notify('Saved '+file);draw();
  }
 }
-let rowActions=[],enterValue=null,anchor=[700,400],anchorBox=null;
-function hideMenu(){$('chooser').hidden=true;rowActions=[];enterValue=null}
+let rowActions=[],enterValue=null,anchor=[700,400],anchorBox=null,menuOrigin=null;
+function hideMenu(){
+ const active=$('chooser').contains(document.activeElement);
+ $('chooser').hidden=true;rowActions=[];enterValue=null;
+ if(active&&menuOrigin?.isConnected)menuOrigin.focus({preventScroll:true});
+ menuOrigin=null;
+}
 function placeMenu(){
  const el=$('chooser');
  if(el.hidden)return;
+ if(el.classList.contains('browserMenu')){
+  const h=el.offsetHeight;
+  const bottom=ui.keys&&!ui.zoom?Math.min(innerHeight-4,root.getBoundingClientRect().top+833*scale):innerHeight-4;
+  el.style.left=Math.max(4,Math.round((innerWidth-el.offsetWidth)/2))+'px';
+  el.style.top=Math.max(4,Math.min(Math.round((innerHeight-h)/2),Math.floor(bottom-h)))+'px';
+  return;
+ }
  const b=root.getBoundingClientRect();
- const x=anchor[0]*scale+b.left,y=anchor[1]*scale+b.top;
+ const x=(anchor[0]-viewLeft)*scale+b.left,y=(anchor[1]-viewTop)*scale+b.top;
  const h=el.offsetHeight,w=el.offsetWidth;
  const x0=anchorBox?.left??x-Math.min(w/2,80);
  const below=anchorBox?anchorBox.bottom+4:y+15,above=anchorBox?anchorBox.top-4:y-15;
@@ -230,41 +268,99 @@ function placeMenu(){
  const top=below+h<=innerHeight-5?below:above-h>=5?above-h:y-h/2;
  el.style.top=clamp(top,5,innerHeight-h-5)+'px';
 }
+function parameterGroup(i){
+ if((i<=6||i===8||i===9||i>=718))return 'Global';
+ if(i<=20||i>=241&&i<=287||i>=706&&i<=713)return 'Effects';
+ if(i<=100||i>=438&&i<=441)return 'Oscillators';
+ if(i<=112)return 'Filters';
+ if(i<=176)return 'Envelopes';
+ if(i<=240)return 'LFO';
+ if(i<=437||i>=714)return 'Matrix';
+ if(i<=649)return 'Stepper';
+ return 'Arpeggiator';
+}
+function focusChoice(item){
+ if(!item)return;
+ $('choices').querySelector('.cursor')?.classList.remove('cursor');
+ item.classList.add('cursor');item.focus({preventScroll:true});
+}
 function choose(label,rows,input=null){
  const el=$('chooser'),entry=$('entry'),out=$('choices');
- const search=!input&&rows.length>40,parameters=label==='All parameters';
- $('label').textContent=label;
- $('label').hidden=!input&&!search&&!label.startsWith('Affects ');
+ if(el.hidden)menuOrigin=document.activeElement;
+ clearRouteReadout();
+ const search=!input&&rows.length>40,parameters=label==='All parameters',routes=rows.some(row=>row[4]);
+ const groups=$('groups'),closer=$('closeChooser');
+ const commonTarget=routes&&rows[0][4]&&rows.every(r=>r[4]?.index===rows[0][4].index)&&label==='Assignments';
+ el.classList.toggle('browserMenu',parameters);
+ el.classList.toggle('routesMenu',routes);
+ groups.hidden=!parameters;closer.hidden=!search&&!input&&!routes;
+ let activeGroup='All';
+ $('label').textContent=commonTarget?targetName(rows[0][4])+' · Assignments':label;
+ $('label').hidden=!input&&!search&&!routes&&!label.startsWith('Affects ')&&!['Remove CC mapping','No CC mappings','Assignments','Copy snapshot'].includes(label);
  el.setAttribute('aria-label',label);
  el.hidden=false;
  entry.hidden=!input&&!search;
  const width=Math.max(0,...rows.map(([text])=>String(text).length));
- el.style.width=(parameters?314:input?224:search?Math.min(346,Math.max(240,width*6.6+48)):clamp(width*7.2+56,102,312))+'px';
- entry.placeholder=input?'Enter value':'Search…';
+ el.style.width=(parameters?508:commonTarget?308:routes?422:input?234:search?Math.min(346,Math.max(240,width*6.6+48)):clamp(width*7.2+56,102,312))+'px';
+ entry.placeholder=input?'Enter value':parameters?'Name or parameter ID':'Search…';
  entry.value=input?input.value:'';
  entry.setAttribute('aria-label',label);
  enterValue=input?.commit;
  const show=()=>{
   const text=input?'':entry.value.toLowerCase();
-  rowActions=rows.filter(([s,,,param])=>(s+' '+(param===undefined?'':keys[param])).toLowerCase().includes(text));
-  out.innerHTML=rowActions.map(([s,fn,on,param],i)=>{
-   const content=parameters?`<small>${param}</small><span>${esc(labelOf(param))}</span><em>${esc(param>=patch.v.length?'Legacy':display(param))}</em>`:`<span>${esc(s)}</span>`;
-   return `<button class="${on?'sel':''}" data-do="row:${i}" title="${esc(s)}">${content}</button>`;
+  const words=text.trim().split(/\s+/);
+  rowActions=rows.filter(([s,,,param])=>{
+   if(parameters&&activeGroup!=='All'&&parameterGroup(param)!==activeGroup)return false;
+   if(parameters&&/^#?\d+$/.test(text.trim()))return param===Number(text.replace('#',''));
+   const name=(s+' '+(param===undefined?'':keys[param]+' '+paramName(param))).toLowerCase();
+   return words.every(w=>name.includes(w));
+  });
+  out.innerHTML=rowActions.map(([s,fn,on,param,route],i)=>{
+   const content=route?`<small>${route.page===6?'M'+route.slot:(route.page===1?'E':'L')+route.slot} · ${route.j}</small><span>${esc(routeName(route))}${commonTarget?'':' → '+esc(targetName(route))}</span><em>${esc(display(route.amount))}</em>`:parameters?`<small>${param}</small><span>${esc(paramName(param))}</span><em>${esc(param>=patch.v.length?'Legacy':display(param))}</em>`:`<span>${esc(s)}</span>`;
+   return `<button class="${on?'sel':''}" data-do="row:${i}" aria-label="${esc(s)}">${content}</button>`;
   }).join('')||'<p>No matches</p>';
   out.scrollTop=0;
  };
+ closer.onclick=hideMenu;
+ if(parameters){
+  const names=['All',...new Set(keys.map((_,i)=>parameterGroup(i)))];
+  groups.innerHTML=names.map(s=>`<button aria-pressed="${s==='All'}">${s}</button>`).join('');
+  groups.onclick=e=>{
+   const item=e.target.closest('button');if(!item)return;
+   activeGroup=item.textContent;
+   for(const button of groups.children)button.setAttribute('aria-pressed',String(item===button));
+   show();rails.choices?.();entry.focus({preventScroll:true});
+  };
+ }
  entry.oninput=()=>{show();rails.choices?.()};show();placeMenu();rails.choices?.();
  const active=out.querySelector('.sel')||out.querySelector('button');
  if(active&&active.offsetTop-out.offsetTop+25>out.clientHeight)out.scrollTop=active.offsetTop-out.offsetTop-out.clientHeight/2;
- if(!entry.hidden){entry.focus({preventScroll:true});entry.select()}else active?.focus({preventScroll:true});
+ if(!entry.hidden){entry.focus({preventScroll:true});entry.select()}else focusChoice(active);
 }
 function focusRoute(q){
+ if(detailMode)detailMode='edit';
  ui.page=q.page;ui.pop='';
  if(q.page===6)ui.slot=q.slot;else ui[q.page===1?'env':'lfo']=q.slot;draw();remember();
+ const target=root.querySelector('#editor [data-param="'+P(q.target)+'"]');
+ if(target){
+  const face=target.querySelector('rect');
+  if(face&&ui.motion){
+   face.classList.add('target-focus');
+   setTimeout(()=>face.classList.remove('target-focus'),1250);
+  }
+  target.querySelector('[data-do]')?.focus({preventScroll:true});
+ }
 }
-function assign(source,index){
- const all=routes(),prior=all.find(q=>q.index===index&&q.sources.includes(source));
- if(prior)return focusRoute(prior);
+function assign(source,index,separate=false){
+ // A bank can finish loading while a source is being dragged.
+ if(missingMacro(source))return command('inactive:'+(714+source-26));
+ const all=routes(),matching=all.filter(q=>q.index===index&&q.sources.includes(source));
+ const singles=matching.filter(q=>q.sources.filter(Boolean).length===1);
+ if(singles.length===1)return focusRoute(singles[0]);
+ if(singles.length>1)return showRoutes(singles);
+ if(matching.length&&!separate)
+  return choose('Combined route',matching.map(q=>[routeInfo(q),()=>focusRoute(q),false,undefined,q])
+   .concat([['Assign '+sourceName(source)+' separately',()=>assign(source,index,true)],['Cancel',()=>{}]]));
  let q=all.find(q=>q.page!==6&&q.sources[0]===source&&!q.index)
   ||all.find(q=>q.page===6&&q.sources[0]===source&&!q.sources[1]&&!q.index)
   ||all.find(q=>q.page===6&&q.sources.every(x=>!x)&&all.every(a=>a.page!==6||a.slot!==q.slot||!a.index));
@@ -274,9 +370,9 @@ function assign(source,index){
  if(changeValues(changes)){finish();focusRoute(q)}
 }
 function showRoutes(list,source=null){
- const rows=list.map(q=>[q.sources.filter(Boolean).map(i=>src[i]).join(' × ')+' → '+tgt[q.index]+'  '+display(q.amount),()=>focusRoute(q)]);
+ const rows=list.map(q=>[routeInfo(q),()=>focusRoute(q),false,undefined,q]);
  if(source)rows.unshift(['+ Assign target…',()=>chooseTarget(i=>assign(source,i),false)]);
- if(rows.length)choose(source?src[source]:'Assignments',rows);else notify('No active routes');
+ if(rows.length)choose(source?sourceName(source):'Assignments',rows);else notify('No active routes');
 }
 function chooseTarget(fn,withOff=true,selected=-1,depth=false){
  const rows=[];
@@ -284,26 +380,41 @@ function chooseTarget(fn,withOff=true,selected=-1,depth=false){
  rows.push([depth?'← Direct parameters':'Modulation depths →',()=>chooseTarget(fn,withOff,selected,!depth)]);
  mod.destinations.forEach(d=>{
   if(!d.index||depth!==(d.kind==='amount')||[723,724].includes(d.parameterId)||d.parameterId>=patch.v.length)return;
-  rows.push([tgt[d.index],()=>fn(d.index),d.index===selected]);
+  rows.push([targetName(d),()=>fn(d.index),d.index===selected,d.parameterId]);
  });
  choose(depth?'Modulation depths':'Target',rows);
 }
-function pickMenu(id){
+function applyChoice(id,index){
  const k=keys[id],list=choices(id);
- if(!list)return editNumber(id);
- const apply=index=>{
-  const write=()=>{
-   if(/^flt._type/.test(k)&&index!==choice(id)){changeValues([[id,index/999],[id+1,0]]);finish()}
-   else single(id,index/999);
-  };
-  if(list===src&&choice(id)!==index){
-   const slot=1+Math.floor((id-288)/10),linked=routes().filter(q=>q.page===6&&q.slot===slot&&q.index);
-   if(linked.length)return choose('Affects '+linked.map(q=>tgt[q.index]).join(', '),[['Change source to '+src[index],write],['Cancel',()=>{}]]);
-  }
-  write();
+ if(!list||index<0||index>=list.length||choice(id)===index)return;
+ const write=()=>{
+  if(/^flt._type/.test(k)){changeValues([[id,index/999],[id+1,0]]);finish()}
+  else single(id,index/999);
  };
+ if(list===src){
+  if(missingMacro(index))return command('inactive:'+(714+index-26));
+  const slot=1+Math.floor((id-288)/10),linked=routes().filter(q=>q.page===6&&q.slot===slot&&q.index);
+  if(linked.length)return choose('Affects '+linked.map(targetName).join(', '),[['Change source to '+sourceName(index),write],['Cancel',()=>{}]]);
+ }
+ if(list===tgt&&index){
+  const param=mod.destinations[index]?.parameterId;
+  if(param==null||[723,724].includes(param)||param>=patch.v.length)return;
+ }
+ write();
+}
+function pickMenu(id){
+ const list=choices(id);
+ if(!list)return editNumber(id);
+ const apply=index=>applyChoice(id,index);
  if(list===tgt)return chooseTarget(apply,true,choice(id));
- choose(labelOf(id),list.map((s,i)=>[s,()=>apply(i),i===choice(id)]));
+ const rows=list.map((s,i)=>[list===src?sourceName(i):s,()=>apply(i),i===choice(id)]);
+ if(list===src&&patch.v.length===714){
+  rows.splice(26,4,['Extend copy for macros…',()=>{
+   if(patch.v.length===714)command('extend');
+   pickMenu(id);
+  }]);
+ }
+ choose(paramName(id),rows);
 }
 function editNumber(id){
  const k=keys[id];
@@ -332,20 +443,26 @@ function command(action){
  if(cmd==='page')return changePage(i);
  if(['env','osc','lfo','slot','step','stepIndex'].includes(cmd))ui[cmd]=i;
  else switch(cmd){
- case 'pop':ui.pop=arg;if(arg==='preset'){selected=patch.id;category='All';bank='';favoritesOnly=false;lastClick=0;$('query').value=''}break;
+ case 'pop':
+  if(ui.pop===arg)return command('close');
+  ui.pop=arg;
+  if(arg==='preset'){selected=patch.id;lastClick=0}
+  break;
  case 'close':ui.pop='';break;
- case 'undo':loadToken++;undo();refreshLibrary(false,true);return;
- case 'redo':loadToken++;undo(true);refreshLibrary(false,true);return;
+ case 'undo':undo();refreshLibrary(false,true);return;
+ case 'redo':undo(true);refreshLibrary(false,true);return;
  case 'init':loadToken++;ui.pop='';install(init());return;
  case 'prev':return perform(()=>neighbor(-1));
  case 'next':return perform(()=>neighbor(1));
  case 'fav':if(patch.id===-1)notify('Save and open the Init sound to mark it as a favorite.');else favorite(patch.id);return;
- case 'category':category=arg;refreshLibrary(true);return;
+ case 'category':category=arg;refreshLibrary(true);$('items').focus({preventScroll:true});return;
  case 'select':selectSound(i);return;
  case 'sort':descending=sortKey===arg&&!descending;sortKey=arg;refreshLibrary(true);return;
- case 'clearFilters':$('query').value='';category='All';sortKey='';descending=false;favoritesOnly=false;bank='';refreshLibrary(true);return;
+ case 'clearQuery':$('query').value='';refreshLibrary(true);$('query').focus();return;
+ case 'clearFilters':$('query').value=''; // empty results: remove the query too
+ case 'resetFilters':category='All';sortKey='';descending=false;favoritesOnly=false;bank='';refreshLibrary(true);$('items').focus({preventScroll:true});return;
  case 'allBanks':case 'onlyStars':case 'bankIndex':
-  bank=cmd==='bankIndex'?bankNames[i]:'';favoritesOnly=cmd==='onlyStars';refreshLibrary(true);return;
+  bank=cmd==='bankIndex'?bankNames[i]:'';favoritesOnly=cmd==='onlyStars';refreshLibrary(true);$('items').focus({preventScroll:true});return;
  case 'star':favorite(i);return;
  case 'open':return perform(()=>banks(true));
  case 'phrase':return choose('Preview', ['Note','Chord','Phrase'].map((name,i)=>[name,()=>{ui.phrase=i;refreshLibrary();remember()},i===ui.phrase]));
@@ -357,6 +474,7 @@ function command(action){
  case 'arp':single(650,flag(650)?0:1);return;
  case 'hold':ui.hold=!ui.hold;host('hold',{value:ui.hold});break;
  case 'fx':ui.fx=i;ui.page=5;ui.pop='';break;
+ case 'eqBand':ui.eq=i;break;
  case 'eq':return choose('Band',['Low','Mid','High'].map((s,j)=>[s,()=>{ui.eq=j;draw();remember()},j===ui.eq]));
  case 'repeat':return choose('Repeat',seq(4,j=>['×'+(j+1),()=>single(i,j/3),j===num(i)-1]));
  case 'range':return choose('Cycle range',['start','stop'].map(k=>[k+' · '+display(Q(k)),()=>pickMenu(P(Q(k)))]));
@@ -364,25 +482,47 @@ function command(action){
  case 'auto':single(O('phase'),val(O('phase'))<.03?.04:0);return;
  case 'slope':ui.slope=!ui.slope;break;
  case 'showKeys':releaseScreen();ui.keys=!ui.keys;break;
- case 'keys':releaseScreen();ui.keys=!ui.keys;ui.pop='';break;
- case 'zoom':return choose('Scale',[0,.75,1,1.25,1.5,2].map(z=>[z?percent(z):'Fit',()=>{ui.zoom=z;draw();remember()},ui.zoom===z]));
+ case 'keys':releaseScreen();ui.keys=!ui.keys;if(ui.pop!=='preset')ui.pop='';break;
+ case 'magnify':return choose('Enlarge module',Object.entries(detailRegions).map(([k,region])=>
+  [region.name,()=>command('detail:'+k),detailMode===k]));
+ case 'detail':
+  if(!Object.prototype.hasOwnProperty.call(detailRegions,arg)||gesture)return;
+  detailMode=arg;ui.pop='';ui.zoom=0;break;
+ case 'fit':detailMode='';ui.zoom=0;break;
+ case 'zoom':return choose('Scale',[0,.75,1,1.25,1.5,2].map(z=>[z?percent(z):'Fit',()=>{detailMode='';ui.zoom=z;draw();remember()},ui.zoom===z])
+  .concat([['Enlarge module…',()=>command('magnify')]]));
  case 'motion':ui.motion=!ui.motion;break;
  case 'learn':ui.learn=!ui.learn;learnID=-1;ui.pop='';notify(ui.learn?'Select a control, then move a MIDI CC':'MIDI Learn off');break;
- case 'midi':return choose('MIDI CC · remove mapping',Object.keys(ui.cc).map(cc=>['CC '+cc+' → '+keys[ui.cc[cc]],()=>{delete ui.cc[cc];remember()}]).concat([['Learn…',()=>command('learn')]]));
+ case 'midi':return choose(Object.keys(ui.cc).length?'Remove CC mapping':'No CC mappings',Object.keys(ui.cc).map(cc=>['Remove CC '+cc+' → '+paramName(ui.cc[cc]),()=>{delete ui.cc[cc];draw();remember()}]).concat([['Learn…',()=>command('learn')]]));
  case 'oct':return choose('Keyboard octave',seq(7,j=>[signedText(j-3),()=>{releaseScreen();ui.oct=j-3;remember();draw()},ui.oct===j-3]));
  case 'tuning':return choose('Tuning',[['Transpose',()=>editNumber(718)],['Fine tuning',()=>editNumber(719)]]);
- case 'ab':{const tmp=historyState();if(!alt)alt=tmp;begin();patch=copy(alt.patch);base=alt.base;alt=tmp;compare=!compare;queue(true);finish();break}
- case 'copyAB':alt=historyState();notify('Snapshot saved');break;
- case 'restore':install(base);break;
+ case 'side':if(!!i===compare)return; // fall through to the same switch used by Settings
+ case 'ab':{
+  loadToken++;
+  const tmp=snapshotSide(),other=alt||tmp;begin();
+  patch=copy(other.patch);base=other.base;alt=tmp;compare=!compare;
+  queue(true);finish();break;
+ }
+ case 'snapshot':return choose('Copy snapshot',[[compare?'Copy B to A':'Copy A to B',()=>command('copyAB')],['Cancel',()=>{}]]);
+ case 'copyAB':loadToken++;recordUndo(historyState());alt=snapshotSide();notify(compare?'B copied to A':'A copied to B');break;
+ case 'restore':loadToken++;install(base);break;
  case 'extend':if(patch.v.length===714){begin();patch.v.push(...defaults.slice(714));patch.extended=true;queue(true);finish();notify('Extended draft · original unchanged')}else notify('All 725 fields are available');break;
  case 'inactive':notify(i>=patch.v.length?'Legacy sound · Settings → Extend copy':'Stored field only · no live processing',true);return;
  case 'all':return allParams();
  case 'pick':return pickMenu(i);
- case 'links':return showRoutes(currentRoutes.filter(q=>q.index===dest(i)));
- case 'source':if(!ui.page&&i>=5&&i<=12)return changePage(i>8?2:1);return showRoutes(currentRoutes.filter(q=>q.sources.includes(i)),i);
+ case 'inspectLink':if(currentRoutes[i])focusRoute(currentRoutes[i]);return;
+ case 'links':return showRoutes(linksFor(i));
+ case 'macroLinks':return showRoutes(currentRoutes.filter(q=>q.sources.some(k=>k>=26&&k<=29)));
+ case 'source':
+  if(missingMacro(i))return command('inactive:'+(714+i-26));
+  if(!ui.page&&i>=5&&i<=12)return changePage(i>8?2:1);return showRoutes(currentRoutes.filter(q=>q.sources.includes(i)),i);
  default:return;
  }
- draw();remember();if(ui.pop==='preset')refreshLibrary(true);
+ draw();remember();
+ if(ui.pop==='preset'){
+  refreshLibrary(cmd==='pop');
+  if(cmd==='pop')$('items').focus({preventScroll:true});
+ }
  }catch(e){report(e)}
 }
 function perform(fn){try{Promise.resolve(fn?.()).catch(report)}catch(e){report(e)}}

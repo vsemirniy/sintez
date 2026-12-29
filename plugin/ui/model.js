@@ -102,20 +102,24 @@ function display(k){
  return (bipolar(k)||u===' ct'?signedText(z):z)+u;
 }
 const isDirty=()=>patch.v.length!==patch.clean.length||patch.v.some((v,i)=>v!==patch.clean[i]);
-const historyState=()=>({patch:copy(patch),base});
+// A and B live only in this editor. An undo record holds a reference to
+// the opposite immutable snapshot, never to another undo record.
+const snapshotSide=()=>({patch:copy(patch),base});
+const historyState=()=>({...snapshotSide(),compare,alt});
 let patternPending=false,editStart=null,requesting=false,pending=null,persistTimer;
 function remember(){
  clearTimeout(persistTimer);
  persistTimer=setTimeout(()=>host('prefs',{prefs:{...ui,pop:'',learn:false,hold:false}}),220);
 }
 function begin(){if(!editStart)editStart=historyState()}
+function recordUndo(old){
+ past.push(old);if(past.length>120)past.shift();future.length=0;
+}
 function finish(){
  if(!editStart)return;
  if(patternPending){patternPending=false;queue(false)}
  const old=editStart;editStart=null;
- if(old.patch.id!==patch.id||old.patch.v.length!==patch.v.length||old.patch.v.some((v,i)=>v!==patch.v[i])){
-  past.push(old);if(past.length>120)past.shift();future.length=0;
- }
+ if(old.compare!==compare||old.patch.id!==patch.id||old.patch.v.length!==patch.v.length||old.patch.v.some((v,i)=>v!==patch.v[i]))recordUndo(old);
  host('dirty',{value:isDirty()});draw();
 }
 function cancelEdit(){
@@ -140,7 +144,13 @@ function validDepth(entries){
  }
  return true;
 }
+// A legacy sound can carry old route data. Keep that data intact on
+// import/recall, but only offer new macro assignments on an extended copy.
+const missingMacro=source=>source>=26&&source<=29&&patch.v.length===714;
 function changeValues(entries){
+ if(patch.v.length===714&&entries.some(([k,v])=>choices(k)===src&&missingMacro(Math.trunc(Math.fround(v)*Math.fround(999.98999))))){
+  notify('Legacy sound · Extend a copy to use macros',true);return false;
+ }
  if(!validDepth(entries)){notify('Choose the depth of an active direct route. Depth chains and loops cannot play.',true);return false}
  if(entries.some(([k,v])=>P(k)>=patch.v.length||!Number.isFinite(v))){
   notify('Legacy patch · Settings → Extend copy to edit performance controls',true);return;
@@ -158,16 +168,19 @@ function install(next,asBase=true){
  begin();patch=copy(next);if(asBase)base=copy(next);queue(true);finish();
 }
 function undo(redo=false){
- stopPreview();
+ loadToken++;stopPreview();
  const from=redo?future:past,to=redo?past:future;
  if(!from.length)return;
  to.push(historyState());const state=from.pop();
- patch=state.patch;base=state.base;queue(false);host('dirty',{value:isDirty()});draw();
+ const unchanged=patch.id===state.patch.id&&patch.name===state.patch.name&&patch.v.length===state.patch.v.length&&patch.v.every((v,i)=>v===state.patch.v[i]);
+ patch=state.patch;base=state.base;compare=state.compare;alt=state.alt;
+ if(!unchanged)queue(false);
+ host('dirty',{value:isDirty()});draw();
 }
 // At most one native transaction and one coalesced latest state. UI navigation
 // never feeds rounded labels or display values back into the synthesizer.
 function queue(replace){
- pending={patch:copy(patch),base,replace:!!(replace||pending?.replace)};
+ pending={...historyState(),replace:!!(replace||pending?.replace)};
  if(!requesting)void pump();
 }
 let applied=0,lastError='';
@@ -181,7 +194,7 @@ async function pump(){
   }catch(e){
    lastError=e.message||String(e);
    if(!pending){
-    patch=copy(confirmed.patch);base=confirmed.base;editStart=null;
+    patch=copy(confirmed.patch);base=confirmed.base;compare=!!confirmed.compare;alt=confirmed.alt||null;editStart=null;
     const prev=past[past.length - 1]?.patch;
     if(prev&&prev.id===patch.id&&prev.v.length===patch.v.length&&prev.v.every((v,i)=>v===patch.v[i]))past.pop();
     notify(lastError,true);host('dirty',{value:isDirty()});draw();
@@ -191,7 +204,7 @@ async function pump(){
  requesting=false;
 }
 async function settle(){while(requesting||pending)await wait(8);return !lastError}
-confirmed={patch:copy(patch),base};
+confirmed=historyState();
 function routes(){
  let list=[];
  for(let n=1;n<=15;n++)for(let j=1;j<=4;j++){

@@ -6,16 +6,20 @@
 
 **128 original presets plus Aurora Keys.** Start with a bass, a wide pad or a tempo-synced arpeggio. Spire banks are optional and supplied by you.
 
-**Download SINTEZ 1.1.0** · [Windows x64](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-Windows-x64-Setup.exe) · [Mac Intel & Apple Silicon](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-macOS-Universal.pkg) · [Ubuntu / Debian](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/sintez-plugins_1.1.0-1_amd64.deb) · [Linux x86-64](https://github.com/vsemirniy/sintez/releases/download/v1.1.0/SINTEZ-1.1.0-Linux-x86_64.tar.gz)
+**Download SINTEZ 1.2.0** · [Windows x64](https://github.com/vsemirniy/sintez/releases/download/v1.2.0/SINTEZ-1.2.0-Windows-x64-Setup.exe) · [Mac Intel & Apple Silicon](https://github.com/vsemirniy/sintez/releases/download/v1.2.0/SINTEZ-1.2.0-macOS-Universal.pkg) · [Ubuntu / Debian](https://github.com/vsemirniy/sintez/releases/download/v1.2.0/sintez-plugins_1.2.0-1_amd64.deb) · [Linux x86-64](https://github.com/vsemirniy/sintez/releases/download/v1.2.0/SINTEZ-1.2.0-Linux-x86_64.tar.gz)
 
-[Installation](#install-the-plugin) · [Release notes and checksums](https://github.com/vsemirniy/sintez/releases/tag/v1.1.0) · [Русский](README.ru.md) · [Support SINTEZ on Ko-fi](https://ko-fi.com/vsmrny)
+[Installation](#install-the-plugin) · [Release notes and checksums](https://github.com/vsemirniy/sintez/releases/tag/v1.2.0) · [Русский](README.ru.md) · [Support SINTEZ on Ko-fi](https://ko-fi.com/vsmrny)
 
-![SINTEZ synthesizer plugin with the Aurora Keys preset, oscillator, filters, modulation and keyboard](assets/sintez-aurora-keys.png)
+![SINTEZ 1.2.0 playing Aurora Keys with the output spectrum, amp envelope, LFO and macros in view](assets/sintez-aurora-keys.png)
 
-## What's new in 1.1.0
+## What's new in 1.2.0
 
-- **SINTEZ Factory** adds 24 basses, 24 leads, 20 pads, 20 plucks, 16 keys, 16 arpeggios and 8 effects. Click the preset name to open the bank.
-- **Save copy** writes editable, plain-text `.sintez` files. Your original Spire files stay untouched. [Full release notes](CHANGELOG.md)
+- **Zoom in on one section.** Click the magnifier next to SINTEZ to enlarge the oscillators, filters and mixer, lower editor or macros. The keyboard stays in place. Press Esc to return to the overview.
+- **Find a sound while you play.** Search presets and banks, use the arrow keys in the results, press Space to audition and Enter to load. A single click loads a sound immediately.
+- **Follow a modulation.** Click a macro destination to open its slot in the Matrix. Click the marker beside a control to see what moves it.
+- **Edit overlapping EQ bands.** Separate handles let you grab the right band. Hold Shift to fine-tune it.
+
+The update also fixes a blank Linux editor on affected setups and restores the correct patch and macro names in matching projects. The sound engine, factory presets and 144 automation controls are unchanged. [All changes](CHANGELOG.md)
 
 ## How close does it sound to Spire?
 
@@ -34,11 +38,13 @@ Close your DAW first. Pick one installer for your system.
 | Ubuntu or Debian, amd64 | VST3, CLAP | Install the DEB with your package manager. |
 | Other Linux desktops, x86-64 | VST3, CLAP | Extract the archive and run `./install.sh` without sudo. Keep `uninstall.sh` for removal. |
 
+**Upgrading a Linux tar install?** Run `./uninstall.sh` from the previous archive before installing the new one. Keep your own presets outside the plug-in folders.
+
 The prebuilt Linux binaries target glibc 2.31 or newer and need X11 or XWayland and WebKitGTK 4.1 or 4.0.
 
 [Build VST3 and CLAP from source on Linux x86-64](LINUX.md) · Ubuntu, Debian, Arch and Manjaro. Includes troubleshooting for the blank editor reported in [#1](https://github.com/vsemirniy/sintez/issues/1).
 
-The Windows and Mac installers are unsigned. The Mac package is not notarized. Your OS may warn or block installation. All three plugin formats passed native tests on Intel macOS. We tested the editor and audio of both Linux source builds in Qtractor on Debian and Arch Linux x86-64. Windows and Apple Silicon builds have passed packaging and architecture checks.
+The Windows and Mac installers are unsigned. The Mac package is not notarized. Your OS may warn or block installation. All three plugin formats passed native tests on Intel macOS. We tested the redesigned VST3 and CLAP editors, MIDI, audio and project recall in Qtractor on Debian 13 with X11. Windows and Apple Silicon builds have passed packaging and architecture checks.
 
 ## Play your first sound
 
